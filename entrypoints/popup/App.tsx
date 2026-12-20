@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PROVIDERS, type AliasCache, type Provider } from '@/providers';
+import { refreshAll } from '@/providers/refresh';
 import type { Alias } from '@/providers/types';
 
 type Connected = { provider: Provider; token: string };
@@ -239,6 +240,8 @@ function Home({ connected, onSettings }: { connected: Connected[]; onSettings: (
     setRefreshing(true);
     browser.runtime
       .sendMessage('aliases:refresh')
+      // No background listener (e.g. extension not reloaded after an update): refresh here instead.
+      .catch(() => refreshAll())
       .then(
         (errs: string[]) => setErrors(errs),
         (e: Error) => setErrors([e.message]),
