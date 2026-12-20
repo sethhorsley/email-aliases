@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PROVIDERS, type AliasCache, type Provider } from '@/providers';
 import { refreshAll } from '@/providers/refresh';
-import type { Alias } from '@/providers/types';
+import type { Alias, Stat } from '@/providers/types';
 
 type Connected = { provider: Provider; token: string };
 type View = { name: 'home' } | { name: 'settings' } | { name: 'pick' } | { name: 'key'; provider: Provider };
@@ -112,6 +112,16 @@ function ProviderSettings({
   onRemoved: () => void;
 }) {
   const [token, setToken] = useState(savedToken ?? '');
+  const [stats, setStats] = useState<Stat[]>([]);
+
+  useEffect(() => {
+    if (!savedToken) return;
+    // Cached count first, then the provider's own stats if it has an endpoint for them.
+    provider.aliases
+      .getValue()
+      .then((c) => setStats((prev) => (prev.length ? prev : [{ label: 'Aliases', period: 'Cached', value: c.aliases.length }])));
+    provider.createClient!(savedToken).stats?.().then(setStats, () => {});
+  }, [provider, savedToken]);
   const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
   const [checking, setChecking] = useState(false);
 
@@ -145,6 +155,18 @@ function ProviderSettings({
   return (
     <main>
       <Header title={savedToken ? `${provider.name} settings` : `Add ${provider.name}`} onBack={onBack} />
+      {stats.length > 0 && (
+        <dl className="stats">
+          {stats.map((s) => (
+            <div key={s.label}>
+              <dt>
+                {s.label} <small className="muted">{s.period}</small>
+              </dt>
+              <dd>{s.value.toLocaleString()}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <form onSubmit={save}>
         <label>
           API key
@@ -195,6 +217,14 @@ function Settings({
   onAdd: () => void;
   onEdit: (p: Provider) => void;
 }) {
+  const [counts, setCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    for (const { provider } of connected) {
+      provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: c.aliases.length })));
+    }
+  }, [connected]);
+
   return (
     <main>
       <Header title="Settings" onBack={onBack} />
@@ -202,7 +232,12 @@ function Settings({
       <ul>
         {connected.map(({ provider }) => (
           <li key={provider.id} className="row">
-            <span>{provider.name}</span>
+            <span>
+              {provider.name}
+              {counts[provider.id] !== undefined && (
+                <small className="muted"> · {counts[provider.id]!.toLocaleString()} aliases</small>
+              )}
+            </span>
             <button className="icon" onClick={() => onEdit(provider)} aria-label={`${provider.name} settings`} title="Settings">
               ⚙
             </button>

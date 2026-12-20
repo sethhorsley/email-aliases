@@ -1,13 +1,15 @@
 import { storage } from 'wxt/utils/storage';
 import { createFastmailClient } from './fastmail';
 import { createSimpleLoginClient } from './simplelogin';
-import type { Alias, CreateAliasInput } from './types';
+import type { Alias, CreateAliasInput, Stat } from './types';
 
 export type AliasClient = {
   /** One cheap authenticated request, to validate a key. */
   check(): Promise<void>;
   list(): Promise<Alias[]>;
   create(input: CreateAliasInput): Promise<Alias>;
+  /** Provider-reported account stats, when the API has them. */
+  stats?(): Promise<Stat[]>;
 };
 
 // Same storage as masked-email-manager: browser.storage.sync under "<provider>_api_token".

@@ -11,3 +11,5 @@ export type CreateAliasInput = {
   forDomain?: string;
   prefix?: string;
 };
+
+export type Stat = { label: string; period: string; value: number };

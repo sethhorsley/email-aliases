@@ -60,3 +60,13 @@ test('retries after a 429 using Retry-After', async () => {
   expect(await createSimpleLoginClient('key').list()).toHaveLength(1);
   expect(calls).toBe(2);
 });
+
+test('stats maps the dashboard numbers', async () => {
+  mockFetch(() => ({ nb_alias: 1162, nb_forward: 1078, nb_reply: 0, nb_block: 196 }));
+  expect((await createSimpleLoginClient('key').stats()).map((s) => [s.label, s.value])).toEqual([
+    ['Aliases', 1162],
+    ['Forwarded', 1078],
+    ['Replies/Sent', 0],
+    ['Blocked', 196],
+  ]);
+});

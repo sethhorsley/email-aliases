@@ -1,4 +1,4 @@
-import type { Alias, CreateAliasInput } from './types';
+import type { Alias, CreateAliasInput, Stat } from './types';
 
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
 export const SIMPLELOGIN_API = 'https://app.simplelogin.io';
@@ -44,6 +44,17 @@ export function createSimpleLoginClient(token: string) {
   return {
     async check() {
       await request('/api/user_info');
+    },
+
+    // Same numbers as the SimpleLogin dashboard; email logs are kept for 14 days.
+    async stats(): Promise<Stat[]> {
+      const s = await request('/api/stats');
+      return [
+        { label: 'Aliases', period: 'All time', value: s.nb_alias },
+        { label: 'Forwarded', period: 'Last 14 days', value: s.nb_forward },
+        { label: 'Replies/Sent', period: 'Last 14 days', value: s.nb_reply },
+        { label: 'Blocked', period: 'Last 14 days', value: s.nb_block },
+      ];
     },
 
     async list(): Promise<Alias[]> {
