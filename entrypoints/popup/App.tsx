@@ -107,21 +107,27 @@ function ApiKeyForm({
   onDone: () => void;
 }) {
   const [token, setToken] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
+  const [checking, setChecking] = useState(false);
 
+  async function checkToken() {
+    setChecking(true);
+    setCheck(null);
+    try {
+      const aliases = await provider.createClient!(token.trim()).list();
+      setCheck({ ok: true, message: `Key works (${aliases.length} aliases found).` });
+    } catch (err) {
+      setCheck({ ok: false, message: (err as Error).message });
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  // Saves without checking, by request: a bad key just shows an error on the home page.
   async function save(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError('');
-    try {
-      await provider.createClient!(token.trim()).list();
-      await provider.token.setValue(token.trim());
-      onDone();
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy(false);
-    }
+    await provider.token.setValue(token.trim());
+    onDone();
   }
 
   return (
@@ -130,7 +136,16 @@ function ApiKeyForm({
       <form onSubmit={save}>
         <label>
           {existing ? 'New API key' : 'API key'}
-          <input type="password" value={token} onChange={(e) => setToken(e.target.value)} required autoFocus />
+          <input
+            type="password"
+            value={token}
+            onChange={(e) => {
+              setToken(e.target.value);
+              setCheck(null);
+            }}
+            required
+            autoFocus
+          />
         </label>
         <small>
           {provider.tokenHelp}{' '}
@@ -140,9 +155,14 @@ function ApiKeyForm({
             </a>
           )}
         </small>
-        <button disabled={busy}>Save</button>
+        <div className="row">
+          <button type="button" onClick={checkToken} disabled={checking || !token.trim()}>
+            {checking ? 'Checking…' : 'Check key'}
+          </button>
+          <button>Save</button>
+        </div>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {check && <p role={check.ok ? 'status' : 'alert'}>{check.message}</p>}
     </main>
   );
 }
