@@ -59,3 +59,10 @@ test('toAlias normalizes a masked email', () => {
     toAlias({ id: 'm1', email: 'a@x', state: 'pending', forDomain: null, description: null, createdAt: '2026-01-02T03:04:05Z', url: null }),
   ).toEqual({ id: 'm1', email: 'a@x', description: '', forDomain: '', enabled: true, createdAt: Date.parse('2026-01-02T03:04:05Z') });
 });
+
+test('create turns a host-style prefix into a valid emailPrefix', async () => {
+  const fetchMock = mockFetch(['MaskedEmail/set', { created: { new: { id: 'm2', email: 'shop_example_com.x1@fastmail.com' } } }, '0']);
+  await createFastmailClient('t').create({ prefix: 'shop.example-co.com' });
+  const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+  expect(JSON.parse(init.body as string).methodCalls[0][1].create.new.emailPrefix).toBe('shop_example_co_com');
+});

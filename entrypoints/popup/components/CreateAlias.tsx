@@ -11,6 +11,8 @@ async function activeTabOrigin() {
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
+const hostOf = (origin: string) => (origin ? new URL(origin).hostname.replace(/^www\./, '') : '');
+
 /** The provider's own list, or for providers that pick the domain themselves (Fastmail), one entry
  * showing the domain their newest alias uses. */
 async function domainsFor({ provider, token }: Connected): Promise<DomainOption[]> {
@@ -45,7 +47,11 @@ export function CreateAlias({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    activeTabOrigin().then(setOrigin);
+    activeTabOrigin().then((o) => {
+      setOrigin(o);
+      // Prefill with the site's host unless the user already started typing.
+      setPrefix((p) => p || hostOf(o));
+    });
     Promise.allSettled(connected.map(domainsFor)).then((results) => {
       const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
       setOptions(all);
@@ -66,7 +72,7 @@ export function CreateAlias({
         prefix: prefix || undefined,
         domain: option.value || undefined,
         forDomain: origin,
-        description: origin ? new URL(origin).hostname : '',
+        description: hostOf(origin),
       });
       const cache = await provider.aliases.getValue();
       await provider.aliases.setValue({ ...cache, raw: [raw, ...cache.raw] });

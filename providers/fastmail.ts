@@ -29,6 +29,9 @@ export const toAlias = (m: MaskedEmail): Alias => ({
   lastActivityAt: m.lastMessageAt ? Date.parse(m.lastMessageAt) : undefined,
 });
 
+// Fastmail's emailPrefix allows only a-z, 0-9 and _, up to 64 chars; hosts like "shop.example.com" don't fit.
+const toEmailPrefix = (prefix: string) => prefix.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 64);
+
 export function createFastmailClient(token: string, onResponse?: (status: number) => void) {
   let session: Session | undefined;
 
@@ -74,7 +77,7 @@ export function createFastmailClient(token: string, onResponse?: (status: number
     async create({ description, forDomain, prefix }: CreateAliasInput): Promise<MaskedEmail> {
       const { created, notCreated } = await call('MaskedEmail/set', {
         create: {
-          new: { state: 'enabled', description, forDomain, ...(prefix && { emailPrefix: prefix }) },
+          new: { state: 'enabled', description, forDomain, ...(prefix && { emailPrefix: toEmailPrefix(prefix) }) },
         },
       });
       if (!created?.new) throw new Error(notCreated?.new?.description ?? 'Fastmail refused to create alias');
