@@ -220,8 +220,20 @@ function Settings({
   const [counts, setCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    for (const { provider } of connected) {
-      provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: c.aliases.length })));
+    for (const { provider, token } of connected) {
+      const client = provider.createClient!(token);
+      if (client.stats) {
+        // The provider's own total; the cache may still be filling.
+        client.stats().then(
+          (stats) => {
+            const total = stats.find((s) => s.label === 'Aliases')?.value;
+            if (total !== undefined) setCounts((prev) => ({ ...prev, [provider.id]: total }));
+          },
+          () => {},
+        );
+      } else {
+        provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: c.aliases.length })));
+      }
     }
   }, [connected]);
 
