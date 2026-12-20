@@ -1,34 +1,90 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PROVIDERS, type Provider } from '@/lib/providers';
 import type { Alias } from '@/lib/types';
 
+type Connected = { provider: Provider; token: string };
+type View = { name: 'home' } | { name: 'settings' } | { name: 'pick' } | { name: 'key'; provider: Provider };
+
 export default function App() {
-  // Token per provider; undefined while loading.
-  const [tokens, setTokens] = useState<(string | null)[] | undefined>();
-  const [picked, setPicked] = useState<Provider | null>(null);
+  const [connected, setConnected] = useState<Connected[] | undefined>();
+  const [view, setView] = useState<View>({ name: 'home' });
 
   useEffect(() => {
-    const load = () => Promise.all(PROVIDERS.map((p) => p.token.getValue())).then(setTokens);
+    const load = async () => {
+      const tokens = await Promise.all(PROVIDERS.map((p) => p.token.getValue()));
+      setConnected(PROVIDERS.flatMap((provider, i) => (tokens[i] ? [{ provider, token: tokens[i] }] : [])));
+    };
     load();
     const unwatch = PROVIDERS.map((p) => p.token.watch(load));
     return () => unwatch.forEach((u) => u());
   }, []);
 
-  if (!tokens) return null;
-  // ponytail: shows the first connected provider; add a switcher once a second provider works.
-  const i = tokens.findIndex(Boolean);
-  if (i >= 0) return <Aliases provider={PROVIDERS[i]!} token={tokens[i]!} />;
-  if (picked) return <ApiKeyForm provider={picked} onBack={() => setPicked(null)} />;
-  return <PickProvider onPick={setPicked} />;
+  if (!connected) return null;
+  const home = () => setView({ name: 'home' });
+
+  if (view.name === 'key') {
+    const existing = connected.some((c) => c.provider === view.provider);
+    return (
+      <ApiKeyForm
+        provider={view.provider}
+        existing={existing}
+        onBack={() => setView(existing ? { name: 'settings' } : { name: 'pick' })}
+        onDone={home}
+      />
+    );
+  }
+  if (view.name === 'pick' || connected.length === 0) {
+    return (
+      <PickProvider
+        exclude={connected.map((c) => c.provider)}
+        onBack={connected.length ? () => setView({ name: 'settings' }) : undefined}
+        onPick={(provider) => setView({ name: 'key', provider })}
+      />
+    );
+  }
+  if (view.name === 'settings') {
+    return (
+      <Settings
+        connected={connected}
+        onBack={home}
+        onAdd={() => setView({ name: 'pick' })}
+        onEdit={(provider) => setView({ name: 'key', provider })}
+      />
+    );
+  }
+  return <Home connected={connected} onSettings={() => setView({ name: 'settings' })} />;
 }
 
-function PickProvider({ onPick }: { onPick: (p: Provider) => void }) {
+function Header({ title, onBack, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
+  return (
+    <header>
+      {onBack && (
+        <button className="icon" onClick={onBack} aria-label="Back">
+          ←
+        </button>
+      )}
+      <h1>{title}</h1>
+      {right}
+    </header>
+  );
+}
+
+function PickProvider({
+  exclude,
+  onBack,
+  onPick,
+}: {
+  exclude: Provider[];
+  onBack?: () => void;
+  onPick: (p: Provider) => void;
+}) {
+  const options = PROVIDERS.filter((p) => !exclude.includes(p));
   return (
     <main>
-      <h1>Email Aliases</h1>
+      <Header title="Add a provider" onBack={onBack} />
       <p>Which provider do you want to add?</p>
-      <div className="providers">
-        {PROVIDERS.map((p) => (
+      <div className="stack">
+        {options.map((p) => (
           <button key={p.id} onClick={() => onPick(p)} disabled={!p.createClient}>
             {p.name}
             {!p.createClient && <small> (coming soon)</small>}
@@ -39,7 +95,17 @@ function PickProvider({ onPick }: { onPick: (p: Provider) => void }) {
   );
 }
 
-function ApiKeyForm({ provider, onBack }: { provider: Provider; onBack: () => void }) {
+function ApiKeyForm({
+  provider,
+  existing,
+  onBack,
+  onDone,
+}: {
+  provider: Provider;
+  existing: boolean;
+  onBack: () => void;
+  onDone: () => void;
+}) {
   const [token, setToken] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,22 +117,19 @@ function ApiKeyForm({ provider, onBack }: { provider: Provider; onBack: () => vo
     try {
       await provider.createClient!(token.trim()).list();
       await provider.token.setValue(token.trim());
+      onDone();
     } catch (err) {
       setError((err as Error).message);
-    } finally {
       setBusy(false);
     }
   }
 
   return (
     <main>
-      <button className="link" onClick={onBack}>
-        ← Back
-      </button>
-      <h1>Add {provider.name}</h1>
+      <Header title={existing ? `${provider.name} API key` : `Add ${provider.name}`} onBack={onBack} />
       <form onSubmit={save}>
         <label>
-          API key
+          {existing ? 'New API key' : 'API key'}
           <input type="password" value={token} onChange={(e) => setToken(e.target.value)} required autoFocus />
         </label>
         <small>{provider.tokenHelp}</small>
@@ -77,19 +140,131 @@ function ApiKeyForm({ provider, onBack }: { provider: Provider; onBack: () => vo
   );
 }
 
+function Settings({
+  connected,
+  onBack,
+  onAdd,
+  onEdit,
+}: {
+  connected: Connected[];
+  onBack: () => void;
+  onAdd: () => void;
+  onEdit: (p: Provider) => void;
+}) {
+  return (
+    <main>
+      <Header title="Settings" onBack={onBack} />
+      <h2>Providers</h2>
+      <ul>
+        {connected.map(({ provider }) => (
+          <li key={provider.id} className="row">
+            <span>{provider.name}</span>
+            <button onClick={() => onEdit(provider)}>Change API key</button>
+            <button
+              onClick={() => confirm(`Remove ${provider.name}? Its API key will be deleted.`) && provider.token.setValue(null)}
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+      {connected.length < PROVIDERS.length && <button onClick={onAdd}>+ Add provider</button>}
+    </main>
+  );
+}
+
+type ProviderAlias = Alias & { provider: Provider };
+
 async function activeTabOrigin() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const url = tab?.url ? new URL(tab.url) : null;
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
-function Aliases({ provider, token }: { provider: Provider; token: string }) {
-  const client = useMemo(() => provider.createClient!(token), [provider, token]);
-  const [aliases, setAliases] = useState<Alias[]>([]);
+function Home({ connected, onSettings }: { connected: Connected[]; onSettings: () => void }) {
+  const [aliases, setAliases] = useState<ProviderAlias[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [creating, setCreating] = useState(false);
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    Promise.allSettled(
+      connected.map(async ({ provider, token }) =>
+        (await provider.createClient!(token).list()).map((a) => ({ ...a, provider })),
+      ),
+    ).then((results) => {
+      setAliases(results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])));
+      setErrors(
+        results.flatMap((r, i) => (r.status === 'rejected' ? [`${connected[i]!.provider.name}: ${r.reason.message}`] : [])),
+      );
+    });
+  }, [connected]);
+
+  async function copy(email: string) {
+    await navigator.clipboard.writeText(email);
+    setStatus(`Copied ${email}`);
+  }
+
+  return (
+    <main>
+      <Header
+        title="Email Aliases"
+        right={
+          <button className="icon" onClick={onSettings} aria-label="Settings">
+            ⚙
+          </button>
+        }
+      />
+      {creating ? (
+        <CreateAlias
+          connected={connected}
+          onCancel={() => setCreating(false)}
+          onCreated={async (alias) => {
+            setAliases((list) => [alias, ...list]);
+            setCreating(false);
+            await copy(alias.email);
+          }}
+        />
+      ) : (
+        <button onClick={() => setCreating(true)}>+ New alias</button>
+      )}
+      {status && <p role="status">{status}</p>}
+      {errors.map((e) => (
+        <p role="alert" key={e}>
+          {e}
+        </p>
+      ))}
+      <ul>
+        {aliases.map((a) => (
+          <li key={`${a.provider.id}:${a.id}`}>
+            <button className="link" onClick={() => copy(a.email)} title="Copy">
+              {a.email}
+            </button>
+            <small>
+              {a.description || a.forDomain}
+              {connected.length > 1 && ` · ${a.provider.name}`}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
+function CreateAlias({
+  connected,
+  onCancel,
+  onCreated,
+}: {
+  connected: Connected[];
+  onCancel: () => void;
+  onCreated: (alias: ProviderAlias) => void;
+}) {
+  const [providerId, setProviderId] = useState(connected[0]!.provider.id);
   const [forDomain, setForDomain] = useState('');
   const [description, setDescription] = useState('');
   const [prefix, setPrefix] = useState('');
-  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -97,58 +272,55 @@ function Aliases({ provider, token }: { provider: Provider; token: string }) {
       setForDomain(origin);
       setDescription(origin ? new URL(origin).hostname : '');
     });
-    client.list().then(setAliases, (e: Error) => setStatus(e.message));
-  }, [client]);
-
-  async function copy(email: string) {
-    await navigator.clipboard.writeText(email);
-    setStatus(`Copied ${email}`);
-  }
+  }, []);
 
   async function create(e: FormEvent) {
     e.preventDefault();
+    const { provider, token } = connected.find((c) => c.provider.id === providerId)!;
     setBusy(true);
+    setError('');
     try {
-      const alias = await client.create({ description, forDomain, prefix: prefix || undefined });
-      setAliases((list) => [alias, ...list]);
-      await copy(alias.email);
+      const alias = await provider.createClient!(token).create({ description, forDomain, prefix: prefix || undefined });
+      onCreated({ ...alias, provider });
     } catch (err) {
-      setStatus((err as Error).message);
-    } finally {
+      setError((err as Error).message);
       setBusy(false);
     }
   }
 
   return (
-    <main>
-      <h1>{provider.name} aliases</h1>
-      <form onSubmit={create}>
+    <form onSubmit={create}>
+      {connected.length > 1 && (
         <label>
-          Description
-          <input value={description} onChange={(e) => setDescription(e.target.value)} />
+          Provider
+          <select value={providerId} onChange={(e) => setProviderId(e.target.value)}>
+            {connected.map(({ provider }) => (
+              <option key={provider.id} value={provider.id}>
+                {provider.name}
+              </option>
+            ))}
+          </select>
         </label>
-        <label>
-          Website
-          <input value={forDomain} onChange={(e) => setForDomain(e.target.value)} placeholder="https://example.com" />
-        </label>
-        <label>
-          Prefix (optional)
-          <input value={prefix} onChange={(e) => setPrefix(e.target.value)} pattern="[a-z0-9_]{0,64}" />
-        </label>
+      )}
+      <label>
+        Description
+        <input value={description} onChange={(e) => setDescription(e.target.value)} />
+      </label>
+      <label>
+        Website
+        <input value={forDomain} onChange={(e) => setForDomain(e.target.value)} placeholder="https://example.com" />
+      </label>
+      <label>
+        Prefix (optional)
+        <input value={prefix} onChange={(e) => setPrefix(e.target.value)} pattern="[a-z0-9_]{0,64}" />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <div className="row">
         <button disabled={busy}>Create alias</button>
-      </form>
-      {status && <p role="status">{status}</p>}
-      <ul>
-        {aliases.map((a) => (
-          <li key={a.id}>
-            <button className="link" onClick={() => copy(a.email)} title="Copy">
-              {a.email}
-            </button>
-            <small>{a.description || a.forDomain}</small>
-          </li>
-        ))}
-      </ul>
-      <button onClick={() => provider.token.setValue(null)}>Disconnect</button>
-    </main>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }

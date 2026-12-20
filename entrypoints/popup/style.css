@@ -49,7 +49,41 @@ button.link:hover {
   text-decoration: underline;
 }
 
-.providers {
+.stack {
   display: grid;
   gap: 6px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+header h1 {
+  flex: 1;
+  margin: 0;
+}
+
+h2 {
+  font-size: 0.95rem;
+  margin: 8px 0 4px;
+}
+
+button.icon {
+  border: none;
+  background: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row > span {
+  flex: 1;
 }
