@@ -36,7 +36,15 @@ ul {
 
 li {
   display: grid;
+  /* minmax(0, …) lets long unbroken text (URLs in descriptions) shrink instead of overflowing. */
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: 6px;
+}
+
+.truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 button.link {

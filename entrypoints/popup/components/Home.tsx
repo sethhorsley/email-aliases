@@ -88,22 +88,25 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
       />
       {q && shown.length === 0 && <p className="muted">No aliases match “{query}”.</p>}
       <ul>
-        {shown.map((a) => (
-          <li key={`${a.provider.id}:${a.id}`}>
-            <button className="link" onClick={() => copy(a.email)} title="Copy">
-              {a.email}
-            </button>
-            <small>
-              {[
-                a.description || a.forDomain,
-                connected.length > 1 && a.provider.name,
-                a.createdAt > 0 && new Date(a.createdAt).toLocaleDateString(),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </small>
-          </li>
-        ))}
+        {shown.map((a) => {
+          const details = [
+            a.description || a.forDomain,
+            connected.length > 1 && a.provider.name,
+            a.createdAt > 0 && new Date(a.createdAt).toLocaleDateString(),
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <li key={`${a.provider.id}:${a.id}`}>
+              <button className="link truncate" onClick={() => copy(a.email)} title={`Copy ${a.email}`}>
+                {a.email}
+              </button>
+              <small className="truncate" title={details}>
+                {details}
+              </small>
+            </li>
+          );
+        })}
       </ul>
     </main>
   );
