@@ -6,7 +6,9 @@ const inFlight = new Map<string, Promise<void>>();
 
 async function refreshProvider(provider: Provider, token: string) {
   const cached = await provider.aliases.getValue();
-  if (Date.now() - cached.fetchedAt < provider.minRefreshMs) return;
+  // A cache written before a field existed (e.g. createdAt) refreshes now instead of waiting.
+  const complete = cached.aliases.every((a) => a.createdAt !== undefined);
+  if (complete && Date.now() - cached.fetchedAt < provider.minRefreshMs) return;
   const aliases = await provider.createClient!(token).list();
   await provider.aliases.setValue({ aliases, fetchedAt: Date.now() });
 }

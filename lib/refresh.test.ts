@@ -26,3 +26,12 @@ test('reports failures per provider', async () => {
   list.mockRejectedValue(new Error('429'));
   expect(await refreshAll()).toEqual(['SimpleLogin: 429']);
 });
+
+test('an outdated cache shape skips the refresh throttle', async () => {
+  await simplelogin.aliases.setValue({
+    aliases: [{ id: '1', email: 'a@sl.co', description: '', forDomain: '', enabled: true } as never],
+    fetchedAt: Date.now(),
+  });
+  await refreshAll();
+  expect(list).toHaveBeenCalledTimes(1);
+});
