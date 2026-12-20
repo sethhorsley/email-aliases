@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import type { AliasCache } from '@/lib/providers';
+import { refreshAll } from '@/lib/refresh';
+import type { Alias } from '@/lib/types';
+import type { Connected, ProviderAlias } from '../types';
+import { CreateAlias } from './CreateAlias';
+import { Header } from './Header';
+
+export function Home({ connected, onSettings }: { connected: Connected[]; onSettings: () => void }) {
+  const [byProvider, setByProvider] = useState<Record<string, Alias[]>>({});
+  const [errors, setErrors] = useState<string[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [status, setStatus] = useState('');
+
+  // Show the cache and follow it; the background refresh writes fresh lists into it.
+  useEffect(() => {
+    const unwatch = connected.map(({ provider }) => {
+      const show = (cache: AliasCache) => setByProvider((prev) => ({ ...prev, [provider.id]: cache.aliases }));
+      provider.aliases.getValue().then(show);
+      return provider.aliases.watch(show);
+    });
+    setErrors([]);
+    setRefreshing(true);
+    browser.runtime
+      .sendMessage('aliases:refresh')
+      // No background listener (e.g. extension not reloaded after an update): refresh here instead.
+      .catch(() => refreshAll())
+      .then(
+        (errs: string[]) => setErrors(errs),
+        (e: Error) => setErrors([e.message]),
+      )
+      .finally(() => setRefreshing(false));
+    return () => unwatch.forEach((u) => u());
+  }, [connected]);
+
+  const aliases: ProviderAlias[] = connected.flatMap(({ provider }) =>
+    (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })),
+  );
+
+  async function copy(email: string) {
+    await navigator.clipboard.writeText(email);
+    setStatus(`Copied ${email}`);
+  }
+
+  return (
+    <main>
+      <Header
+        title="Email Aliases"
+        right={
+          <button className="icon" onClick={onSettings} aria-label="Settings">
+            ⚙
+          </button>
+        }
+      />
+      {creating ? (
+        <CreateAlias
+          connected={connected}
+          onCancel={() => setCreating(false)}
+          onCreated={async ({ provider, ...alias }) => {
+            setCreating(false);
+            await copy(alias.email);
+            const cache = await provider.aliases.getValue();
+            await provider.aliases.setValue({ ...cache, aliases: [alias, ...cache.aliases] });
+          }}
+        />
+      ) : (
+        <button onClick={() => setCreating(true)}>+ New alias</button>
+      )}
+      {status && <p role="status">{status}</p>}
+      {refreshing && <small className="muted">Refreshing…</small>}
+      {errors.map((e) => (
+        <p role="alert" key={e}>
+          {e}
+        </p>
+      ))}
+      <ul>
+        {aliases.map((a) => (
+          <li key={`${a.provider.id}:${a.id}`}>
+            <button className="link" onClick={() => copy(a.email)} title="Copy">
+              {a.email}
+            </button>
+            <small>
+              {a.description || a.forDomain}
+              {connected.length > 1 && ` · ${a.provider.name}`}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
