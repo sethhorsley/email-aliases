@@ -10,7 +10,6 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const [byProvider, setByProvider] = useState<Record<string, Alias[]>>({});
   const [errors, setErrors] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
 
@@ -59,18 +58,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           </button>
         }
       />
-      {creating ? (
-        <CreateAlias
-          connected={connected}
-          onCancel={() => setCreating(false)}
-          onCreated={async (alias) => {
-            setCreating(false);
-            await copy(alias.email);
-          }}
-        />
-      ) : (
-        <button onClick={() => setCreating(true)}>+ New alias</button>
-      )}
+      <CreateAlias connected={connected} onCreated={(alias) => copy(alias.email)} />
       {status && <p role="status">{status}</p>}
       {refreshing && <small className="muted">Refreshing…</small>}
       {errors.map((e) => (

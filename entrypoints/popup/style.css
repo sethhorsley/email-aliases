@@ -127,3 +127,12 @@ button.danger {
   box-sizing: border-box;
   margin-top: 10px;
 }
+
+.create .row > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.create select {
+  max-width: 45%;
+}

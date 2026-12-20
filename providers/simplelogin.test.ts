@@ -38,14 +38,21 @@ test('create without prefix makes a random alias with note and hostname', async 
 
 test('create with prefix uses signed suffix and default mailbox', async () => {
   const fetchMock = mockFetch((url) => {
-    if (url.pathname === '/api/v5/alias/options') return { can_create: true, suffixes: [{ signed_suffix: '.x@sl.co.SIG' }] };
+    if (url.pathname === '/api/v5/alias/options')
+      return {
+        can_create: true,
+        suffixes: [
+          { suffix: '.x@sl.co', signed_suffix: '.x@sl.co.SIG' },
+          { suffix: '@mine.com', signed_suffix: '@mine.com.SIG' },
+        ],
+      };
     if (url.pathname === '/api/v2/mailboxes') return { mailboxes: [{ id: 1, default: false }, { id: 2, default: true }] };
     return { id: 9, email: 'shop.x@sl.co', enabled: true, note: null };
   });
-  await createSimpleLoginClient('key').create({ prefix: 'shop', forDomain: 'https://shop.com' });
+  await createSimpleLoginClient('key').create({ prefix: 'shop', forDomain: 'https://shop.com', domain: '@mine.com' });
 
   const [, init] = fetchMock.mock.calls.find(([u]) => String(u).includes('/custom/new'))!;
-  expect(JSON.parse(init!.body as string)).toEqual({ alias_prefix: 'shop', signed_suffix: '.x@sl.co.SIG', mailbox_ids: [2] });
+  expect(JSON.parse(init!.body as string)).toEqual({ alias_prefix: 'shop', signed_suffix: '@mine.com.SIG', mailbox_ids: [2] });
 });
 
 test('retries after a 429 using Retry-After', async () => {
@@ -69,5 +76,13 @@ test('stats maps the dashboard numbers', async () => {
     ['Forwarded', 1078],
     ['Replies/Sent', 0],
     ['Blocked', 196],
+  ]);
+});
+
+test('domains splits suffixes into domain and hint', async () => {
+  mockFetch(() => ({ suffixes: [{ suffix: '@mine.com' }, { suffix: '.slofb@sl.isethi.com' }] }));
+  expect(await createSimpleLoginClient('key').domains()).toEqual([
+    { value: '@mine.com', domain: 'mine.com', hint: undefined },
+    { value: '.slofb@sl.isethi.com', domain: 'sl.isethi.com', hint: '.slofb' },
   ]);
 });

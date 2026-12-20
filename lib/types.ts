@@ -12,6 +12,17 @@ export type CreateAliasInput = {
   description?: string;
   forDomain?: string;
   prefix?: string;
+  /** An AliasDomain.value from the provider's domains(); provider default when omitted. */
+  domain?: string;
+};
+
+/** A domain the user can pick when creating an alias. */
+export type AliasDomain = {
+  /** Handed back to create() as CreateAliasInput.domain. */
+  value: string;
+  domain: string;
+  /** What the provider adds besides prefix@domain, e.g. SimpleLogin's ".slofb" word. */
+  hint?: string;
 };
 
 export type Stat = { label: string; period: string; value: number };

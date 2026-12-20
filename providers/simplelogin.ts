@@ -1,4 +1,4 @@
-import type { Alias, CreateAliasInput, Stat } from '@/lib/types';
+import type { Alias, AliasDomain, CreateAliasInput, Stat } from '@/lib/types';
 
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
 export const SIMPLELOGIN_API = 'https://app.simplelogin.io';
@@ -68,6 +68,15 @@ export function createSimpleLoginClient(token: string) {
       await request('/api/user_info');
     },
 
+    // Suffixes look like "@isethi.com" (custom domain) or ".slofb@sl.isethi.com" (shared domain + word).
+    async domains(): Promise<AliasDomain[]> {
+      const { suffixes } = await request('/api/v5/alias/options');
+      return suffixes.map(({ suffix }: { suffix: string }) => {
+        const at = suffix.lastIndexOf('@');
+        return { value: suffix, domain: suffix.slice(at + 1), hint: suffix.slice(0, at) || undefined };
+      });
+    },
+
     // Same numbers as the SimpleLogin dashboard; email logs are kept for 14 days.
     async stats(): Promise<Stat[]> {
       const s = await request('/api/stats');
@@ -90,22 +99,26 @@ export function createSimpleLoginClient(token: string) {
       }
     },
 
-    async create({ description, forDomain, prefix }: CreateAliasInput): Promise<SimpleLoginAlias> {
+    async create({ description, forDomain, prefix, domain }: CreateAliasInput): Promise<SimpleLoginAlias> {
       const query = `?${new URLSearchParams({ hostname: hostnameOf(forDomain) })}`;
       const note = description || undefined;
       if (!prefix) {
         return request(`/api/alias/random/new${query}`, { method: 'POST', body: JSON.stringify({ note }) });
       }
 
-      // Custom prefix: needs a signed suffix and the mailbox(es) that receive the mail.
+      // Custom prefix: needs a signed suffix and the mailbox(es) that receive the mail. Signed suffixes
+      // expire, so fetch them now and match the chosen one by its plain suffix.
       const [options, { mailboxes }] = await Promise.all([
         request(`/api/v5/alias/options${query}`),
         request('/api/v2/mailboxes'),
       ]);
       if (!options.can_create) throw new Error('SimpleLogin: alias limit reached');
-      const suffix = options.suffixes[0];
+      const suffix = domain
+        ? options.suffixes.find((s: { suffix: string }) => s.suffix === domain)
+        : options.suffixes[0];
       const mailbox = mailboxes.find((m: { default: boolean }) => m.default) ?? mailboxes[0];
-      if (!suffix || !mailbox) throw new Error('SimpleLogin: no suffix or mailbox available');
+      if (!suffix) throw new Error(`SimpleLogin: ${domain ?? 'no domain'} is not available`);
+      if (!mailbox) throw new Error('SimpleLogin: no mailbox available');
 
       return request(`/api/v3/alias/custom/new${query}`, {
         method: 'POST',

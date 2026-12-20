@@ -1,7 +1,7 @@
 import { storage } from 'wxt/utils/storage';
 import * as fastmail from '@/providers/fastmail';
 import * as simplelogin from '@/providers/simplelogin';
-import type { Alias, CreateAliasInput, Stat } from './types';
+import type { Alias, AliasDomain, CreateAliasInput, Stat } from './types';
 
 /** Talks to one provider. Returns aliases exactly as the provider sends them. */
 export type AliasClient<Raw> = {
@@ -10,6 +10,8 @@ export type AliasClient<Raw> = {
   /** `onProgress` gets short human-readable updates during long fetches. */
   list(onProgress?: (progress: string) => void): Promise<Raw[]>;
   create(input: CreateAliasInput): Promise<Raw>;
+  /** Domains create() can use. Providers without a choice leave this out. */
+  domains?(): Promise<AliasDomain[]>;
   /** Provider-reported account stats, when the API has them. */
   stats?(): Promise<Stat[]>;
 };
