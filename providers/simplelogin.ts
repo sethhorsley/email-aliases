@@ -23,17 +23,28 @@ const hostnameOf = (forDomain?: string) => {
 };
 
 export function createSimpleLoginClient(token: string) {
-  async function request(path: string, init: RequestInit = {}) {
+  // Rate limits (per user): /api/v2/aliases is 50/minute, with a fixed page size of 20.
+  async function request(path: string, init: RequestInit = {}, retries = 2): Promise<any> {
     const res = await fetch(`${SIMPLELOGIN_API}${path}`, {
       ...init,
       headers: { Authentication: token, 'Content-Type': 'application/json' },
     });
+    if (res.status === 429 && retries > 0) {
+      // ponytail: waits inside the popup; if it closes mid-wait, the next open starts over.
+      const retryAfter = res.headers.get('Retry-After');
+      await new Promise((r) => setTimeout(r, (retryAfter === null ? 60 : Number(retryAfter)) * 1000));
+      return request(path, init, retries - 1);
+    }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`SimpleLogin ${res.status}: ${body.error ?? res.statusText}`);
     return body;
   }
 
   return {
+    async check() {
+      await request('/api/user_info');
+    },
+
     async list(): Promise<Alias[]> {
       const all: SimpleLoginAlias[] = [];
       // ponytail: sequential 20-per-page fetch; the popup cache hides the latency.

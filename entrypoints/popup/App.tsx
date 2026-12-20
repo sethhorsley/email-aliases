@@ -118,8 +118,8 @@ function ProviderSettings({
     setChecking(true);
     setCheck(null);
     try {
-      const aliases = await provider.createClient!(token.trim()).list();
-      setCheck({ ok: true, message: `Key works (${aliases.length} aliases found).` });
+      await provider.createClient!(token.trim()).check();
+      setCheck({ ok: true, message: 'Key works.' });
     } catch (err) {
       setCheck({ ok: false, message: (err as Error).message });
     } finally {
@@ -232,18 +232,15 @@ function Home({ connected, onSettings }: { connected: Connected[]; onSettings: (
     setErrors([]);
     setRefreshing(connected.length);
     for (const { provider, token } of connected) {
-      // Cache first; `prev` wins so a fresh list that beat the cache read isn't overwritten.
-      provider.aliases.getValue().then((cached) => setByProvider((prev) => ({ [provider.id]: cached, ...prev })));
-      provider
-        .createClient!(token)
-        .list()
-        .then(
-          async (fresh) => {
-            setByProvider((prev) => ({ ...prev, [provider.id]: fresh }));
-            await provider.aliases.setValue(fresh);
-          },
-          (e: Error) => setErrors((list) => [...list, `${provider.name}: ${e.message}`]),
-        )
+      (async () => {
+        const cached = await provider.aliases.getValue();
+        setByProvider((prev) => ({ ...prev, [provider.id]: cached.aliases }));
+        if (Date.now() - cached.fetchedAt < provider.minRefreshMs) return;
+        const fresh = await provider.createClient!(token).list();
+        setByProvider((prev) => ({ ...prev, [provider.id]: fresh }));
+        await provider.aliases.setValue({ aliases: fresh, fetchedAt: Date.now() });
+      })()
+        .catch((e: Error) => setErrors((list) => [...list, `${provider.name}: ${e.message}`]))
         .finally(() => setRefreshing((n) => n - 1));
     }
   }, [connected]);
@@ -276,7 +273,8 @@ function Home({ connected, onSettings }: { connected: Connected[]; onSettings: (
             setByProvider((prev) => ({ ...prev, [provider.id]: list }));
             setCreating(false);
             await copy(alias.email);
-            await provider.aliases.setValue(list);
+            const { fetchedAt } = await provider.aliases.getValue();
+            await provider.aliases.setValue({ aliases: list, fetchedAt });
           }}
         />
       ) : (

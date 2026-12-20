@@ -55,6 +55,10 @@ export function createFastmailClient(token: string) {
   }
 
   return {
+    async check() {
+      await getSession();
+    },
+
     async list(): Promise<Alias[]> {
       const { list } = await call('MaskedEmail/get', { ids: null });
       return (list as MaskedEmail[]).filter((m) => m.state !== 'deleted').map(toAlias);

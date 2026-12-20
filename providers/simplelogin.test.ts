@@ -46,3 +46,17 @@ test('create with prefix uses signed suffix and default mailbox', async () => {
   const [, init] = fetchMock.mock.calls.find(([u]) => String(u).includes('/custom/new'))!;
   expect(JSON.parse(init!.body as string)).toEqual({ alias_prefix: 'shop', signed_suffix: '.x@sl.co.SIG', mailbox_ids: [2] });
 });
+
+test('retries after a 429 using Retry-After', async () => {
+  let calls = 0;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      ++calls === 1
+        ? new Response('{}', { status: 429, headers: { 'Retry-After': '0' } })
+        : Response.json({ aliases: [alias(1)] }),
+    ),
+  );
+  expect(await createSimpleLoginClient('key').list()).toHaveLength(1);
+  expect(calls).toBe(2);
+});

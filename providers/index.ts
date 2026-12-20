@@ -4,6 +4,8 @@ import { createSimpleLoginClient } from './simplelogin';
 import type { Alias, CreateAliasInput } from './types';
 
 export type AliasClient = {
+  /** One cheap authenticated request, to validate a key. */
+  check(): Promise<void>;
   list(): Promise<Alias[]>;
   create(input: CreateAliasInput): Promise<Alias>;
 };
@@ -12,7 +14,9 @@ export type AliasClient = {
 const apiToken = (key: string) => storage.defineItem<string | null>(`sync:${key}`, { fallback: null });
 
 // Last fetched list, shown instantly when the popup opens. Local: it can outgrow sync's quota.
-const aliasCache = (id: string) => storage.defineItem<Alias[]>(`local:${id}_aliases`, { fallback: [] });
+export type AliasCache = { aliases: Alias[]; fetchedAt: number };
+const aliasCache = (id: string) =>
+  storage.defineItem<AliasCache>(`local:${id}_alias_cache`, { fallback: { aliases: [], fetchedAt: 0 } });
 
 export const PROVIDERS = [
   {
@@ -24,6 +28,8 @@ export const PROVIDERS = [
     tokenUrl: undefined as string | undefined,
     token: apiToken('fastmail_api_token'),
     aliases: aliasCache('fastmail'),
+    // One request per refresh, so refresh on every popup open.
+    minRefreshMs: 0,
     createClient: createFastmailClient as ((token: string) => AliasClient) | undefined,
   },
   {
@@ -33,6 +39,8 @@ export const PROVIDERS = [
     tokenUrl: 'https://app.simplelogin.io/dashboard/api_key',
     token: apiToken('simplelogin_api_token'),
     aliases: aliasCache('simplelogin'),
+    // 20 aliases per request and 50 requests/minute: a full refresh is expensive.
+    minRefreshMs: 5 * 60_000,
     createClient: createSimpleLoginClient,
   },
   {
@@ -42,6 +50,7 @@ export const PROVIDERS = [
     tokenUrl: undefined,
     token: apiToken('forwardemail_api_token'),
     aliases: aliasCache('forwardemail'),
+    minRefreshMs: 0,
     createClient: undefined,
   },
 ];
