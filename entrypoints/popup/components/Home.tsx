@@ -98,8 +98,13 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
               {a.email}
             </button>
             <small>
-              {a.description || a.forDomain}
-              {connected.length > 1 && ` · ${a.provider.name}`}
+              {[
+                a.description || a.forDomain,
+                connected.length > 1 && a.provider.name,
+                a.createdAt > 0 && new Date(a.createdAt).toLocaleDateString(),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </small>
           </li>
         ))}
