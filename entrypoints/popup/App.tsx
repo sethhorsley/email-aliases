@@ -161,7 +161,11 @@ function Settings({
             <span>{provider.name}</span>
             <button onClick={() => onEdit(provider)}>Change API key</button>
             <button
-              onClick={() => confirm(`Remove ${provider.name}? Its API key will be deleted.`) && provider.token.setValue(null)}
+              onClick={async () => {
+                if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
+                await provider.aliases.removeValue();
+                await provider.token.setValue(null);
+              }}
             >
               Remove
             </button>
@@ -182,23 +186,35 @@ async function activeTabOrigin() {
 }
 
 function Home({ connected, onSettings }: { connected: Connected[]; onSettings: () => void }) {
-  const [aliases, setAliases] = useState<ProviderAlias[]>([]);
+  const [byProvider, setByProvider] = useState<Record<string, Alias[]>>({});
   const [errors, setErrors] = useState<string[]>([]);
+  const [refreshing, setRefreshing] = useState(0);
   const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState('');
 
   useEffect(() => {
-    Promise.allSettled(
-      connected.map(async ({ provider, token }) =>
-        (await provider.createClient!(token).list()).map((a) => ({ ...a, provider })),
-      ),
-    ).then((results) => {
-      setAliases(results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])));
-      setErrors(
-        results.flatMap((r, i) => (r.status === 'rejected' ? [`${connected[i]!.provider.name}: ${r.reason.message}`] : [])),
-      );
-    });
+    setErrors([]);
+    setRefreshing(connected.length);
+    for (const { provider, token } of connected) {
+      // Cache first; `prev` wins so a fresh list that beat the cache read isn't overwritten.
+      provider.aliases.getValue().then((cached) => setByProvider((prev) => ({ [provider.id]: cached, ...prev })));
+      provider
+        .createClient!(token)
+        .list()
+        .then(
+          async (fresh) => {
+            setByProvider((prev) => ({ ...prev, [provider.id]: fresh }));
+            await provider.aliases.setValue(fresh);
+          },
+          (e: Error) => setErrors((list) => [...list, `${provider.name}: ${e.message}`]),
+        )
+        .finally(() => setRefreshing((n) => n - 1));
+    }
   }, [connected]);
+
+  const aliases: ProviderAlias[] = connected.flatMap(({ provider }) =>
+    (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })),
+  );
 
   async function copy(email: string) {
     await navigator.clipboard.writeText(email);
@@ -219,16 +235,19 @@ function Home({ connected, onSettings }: { connected: Connected[]; onSettings: (
         <CreateAlias
           connected={connected}
           onCancel={() => setCreating(false)}
-          onCreated={async (alias) => {
-            setAliases((list) => [alias, ...list]);
+          onCreated={async ({ provider, ...alias }) => {
+            const list = [alias, ...(byProvider[provider.id] ?? [])];
+            setByProvider((prev) => ({ ...prev, [provider.id]: list }));
             setCreating(false);
             await copy(alias.email);
+            await provider.aliases.setValue(list);
           }}
         />
       ) : (
         <button onClick={() => setCreating(true)}>+ New alias</button>
       )}
       {status && <p role="status">{status}</p>}
+      {refreshing > 0 && <small className="muted">Refreshing…</small>}
       {errors.map((e) => (
         <p role="alert" key={e}>
           {e}

@@ -10,6 +10,9 @@ export type AliasClient = {
 // Same storage as masked-email-manager: browser.storage.sync under "<provider>_api_token".
 const apiToken = (key: string) => storage.defineItem<string | null>(`sync:${key}`, { fallback: null });
 
+// Last fetched list, shown instantly when the popup opens. Local: it can outgrow sync's quota.
+const aliasCache = (id: string) => storage.defineItem<Alias[]>(`local:${id}_aliases`, { fallback: [] });
+
 export const PROVIDERS = [
   {
     id: 'fastmail',
@@ -18,6 +21,7 @@ export const PROVIDERS = [
     // needs a manual partner registration (partnerships@fastmailteam.com).
     tokenHelp: "Create one in Fastmail's settings under API tokens, with the Masked Email scope.",
     token: apiToken('fastmail_api_token'),
+    aliases: aliasCache('fastmail'),
     createClient: createFastmailClient as ((token: string) => AliasClient) | undefined,
   },
   {
@@ -25,6 +29,7 @@ export const PROVIDERS = [
     name: 'SimpleLogin',
     tokenHelp: 'Create one in SimpleLogin under API Keys.',
     token: apiToken('simplelogin_api_token'),
+    aliases: aliasCache('simplelogin'),
     createClient: undefined,
   },
   {
@@ -32,6 +37,7 @@ export const PROVIDERS = [
     name: 'Forward Email',
     tokenHelp: 'Create one in Forward Email under My Account → Security.',
     token: apiToken('forwardemail_api_token'),
+    aliases: aliasCache('forwardemail'),
     createClient: undefined,
   },
 ];
