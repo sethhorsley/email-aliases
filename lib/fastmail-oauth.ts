@@ -18,11 +18,6 @@ export const oauthError = storage.defineItem<string | null>('session:fastmailOAu
   fallback: null,
 });
 
-const registeredClient = storage.defineItem<{ clientId: string; redirectUri: string } | null>(
-  'local:fastmailClient',
-  { fallback: null },
-);
-
 const base64url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -33,31 +28,10 @@ export async function pkceChallenge(verifier: string) {
   return base64url(new Uint8Array(digest));
 }
 
-// Client ID Metadata Document: an https URL serving oauth/fastmail-client.json. Fastmail fetches it
-// instead of us calling /oauth/register, which is rate-limited per IP.
-const METADATA_CLIENT_ID: string | undefined = import.meta.env.WXT_FASTMAIL_CLIENT_ID;
-
-async function getClientId(redirectUri: string) {
-  if (METADATA_CLIENT_ID) return METADATA_CLIENT_ID;
-  const cached = await registeredClient.getValue();
-  if (cached?.redirectUri === redirectUri) return cached.clientId;
-
-  const res = await fetch(`${FASTMAIL_API}/oauth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      client_name: 'Email Aliases',
-      redirect_uris: [redirectUri],
-      token_endpoint_auth_method: 'none',
-      grant_types: ['authorization_code', 'refresh_token'],
-      response_types: ['code'],
-    }),
-  });
-  if (!res.ok) throw new Error(`Fastmail client registration failed (${res.status}): ${await res.text()}`);
-  const { client_id } = await res.json();
-  await registeredClient.setValue({ clientId: client_id, redirectUri });
-  return client_id as string;
-}
+// Client ID Metadata Document (source: oauth/fastmail-client.json, hosted in a gist). Fastmail
+// fetches it instead of us calling /oauth/register, which is rate-limited per IP.
+const CLIENT_ID =
+  'https://gist.githubusercontent.com/sethhorsley/0c3cb48e26ec1cc670478321063d44c5/raw/fastmail-client.json';
 
 async function tokenRequest(params: Record<string, string>): Promise<FastmailAuth & { kind: 'oauth' }> {
   const res = await fetch(`${FASTMAIL_API}/oauth/refresh`, {
@@ -79,7 +53,7 @@ async function tokenRequest(params: Record<string, string>): Promise<FastmailAut
 /** Opens Fastmail's consent page in a tab; finishFastmailOAuth completes it. */
 export async function startFastmailOAuth() {
   await oauthError.setValue(null);
-  const clientId = await getClientId(REDIRECT_URI);
+  const clientId = CLIENT_ID;
   const verifier = randomString();
   const state = randomString();
   await pending.setValue({ verifier, state, clientId });
