@@ -22,9 +22,8 @@ export type CreateAliasInput = {
 export type AliasDomain = {
   /** Handed back to create() as CreateAliasInput.domain. */
   value: string;
-  domain: string;
-  /** What the provider adds besides prefix@domain, e.g. SimpleLogin's ".slofb" word. */
-  hint?: string;
+  /** Everything after the prefix, e.g. ".uzfdv@seth4242.com" or "@isethi.com". */
+  suffix: string;
 };
 
 export type Stat = { label: string; period: string; value: number };

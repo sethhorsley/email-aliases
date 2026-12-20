@@ -73,6 +73,8 @@ type ProviderDef<Raw> = {
   /** Undefined until the provider is implemented. */
   createClient?: (token: string, onResponse?: (status: number) => void) => AliasClient<Raw>;
   toAlias?: (raw: Raw) => Alias;
+  /** How the provider will rewrite a typed prefix, for the "about to create" preview. */
+  normalizePrefix?: (prefix: string) => string;
 };
 
 const provider = <Raw>(def: ProviderDef<Raw>) => {
@@ -101,6 +103,7 @@ export const PROVIDERS: Provider[] = [
     tokenHelp: "Create one in Fastmail's settings under API tokens, with the Masked Email scope.",
     createClient: fastmail.createFastmailClient,
     toAlias: fastmail.toAlias,
+    normalizePrefix: fastmail.toEmailPrefix,
   }),
   provider({
     id: 'simplelogin',

@@ -36,20 +36,14 @@ test('create without prefix makes a random alias with note and hostname', async 
   expect(JSON.parse(init!.body as string)).toEqual({ note: 'Shop' });
 });
 
-test('create with prefix uses signed suffix and default mailbox', async () => {
+test('create with prefix uses the chosen signed suffix and default mailbox', async () => {
   const fetchMock = mockFetch((url) => {
-    if (url.pathname === '/api/v5/alias/options')
-      return {
-        can_create: true,
-        suffixes: [
-          { suffix: '.x@sl.co', signed_suffix: '.x@sl.co.SIG' },
-          { suffix: '@mine.com', signed_suffix: '@mine.com.SIG' },
-        ],
-      };
     if (url.pathname === '/api/v2/mailboxes') return { mailboxes: [{ id: 1, default: false }, { id: 2, default: true }] };
-    return { id: 9, email: 'shop.x@sl.co', enabled: true, note: null };
+    return { id: 9, email: 'shop@mine.com', enabled: true, note: null };
   });
-  await createSimpleLoginClient('key').create({ prefix: 'shop', forDomain: 'https://shop.com', domain: '@mine.com' });
+  await createSimpleLoginClient('key').create({ prefix: 'shop', forDomain: 'https://shop.com', domain: '@mine.com.SIG' });
+  // The signed suffix from domains() is used as is; no second options fetch (its random word would differ).
+  expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/alias/options'))).toBe(false);
 
   const [, init] = fetchMock.mock.calls.find(([u]) => String(u).includes('/custom/new'))!;
   expect(JSON.parse(init!.body as string)).toEqual({
@@ -84,11 +78,10 @@ test('stats maps the dashboard numbers', async () => {
   ]);
 });
 
-test('domains splits suffixes into domain and hint', async () => {
-  mockFetch(() => ({ suffixes: [{ suffix: '@mine.com' }, { suffix: '.slofb@sl.isethi.com' }] }));
+test('domains keep the full suffix for display and the signed one for create', async () => {
+  mockFetch(() => ({ suffixes: [{ suffix: '.uzfdv@seth4242.com', signed_suffix: '.uzfdv@seth4242.com.SIG' }] }));
   expect(await createSimpleLoginClient('key').domains()).toEqual([
-    { value: '@mine.com', domain: 'mine.com', hint: undefined },
-    { value: '.slofb@sl.isethi.com', domain: 'sl.isethi.com', hint: '.slofb' },
+    { value: '.uzfdv@seth4242.com.SIG', suffix: '.uzfdv@seth4242.com' },
   ]);
 });
 

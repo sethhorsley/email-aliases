@@ -30,7 +30,7 @@ export const toAlias = (m: MaskedEmail): Alias => ({
 });
 
 // Fastmail's emailPrefix allows only a-z, 0-9 and _, up to 64 chars; hosts like "shop.example.com" don't fit.
-const toEmailPrefix = (prefix: string) => prefix.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 64);
+export const toEmailPrefix = (prefix: string) => prefix.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 64);
 
 export function createFastmailClient(token: string, onResponse?: (status: number) => void) {
   let session: Session | undefined;

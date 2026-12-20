@@ -13,12 +13,16 @@ async function activeTabOrigin() {
 
 const hostOf = (origin: string) => (origin ? new URL(origin).hostname.replace(/^www\./, '') : '');
 
+// SimpleLogin's signed suffixes are valid for 10 minutes; reload a little before that.
+const DOMAINS_TTL_MS = 9 * 60_000;
+
 /** The provider's own list, or for providers that pick the domain themselves (Fastmail), one entry
- * labelled with the domain their last create used (their API doesn't expose the setting). */
+ * whose suffix is filled in from the domain their last create used (their API doesn't expose it).
+ * Keys are positional so a reload (new random words) keeps the selection. */
 async function domainsFor({ provider, token }: Connected): Promise<DomainOption[]> {
   const client = provider.createClient!(token);
-  const domains: AliasDomain[] = client.domains ? await client.domains() : [{ value: '', domain: '', hint: '+random' }];
-  return domains.map((d) => ({ ...d, key: `${provider.id}:${d.value}`, provider, token }));
+  const domains: AliasDomain[] = client.domains ? await client.domains() : [{ value: '', suffix: '' }];
+  return domains.map((d, i) => ({ ...d, key: `${provider.id}:${i}`, provider, token }));
 }
 
 export function CreateAlias({
@@ -29,10 +33,8 @@ export function CreateAlias({
   onCreated: (alias: ProviderAlias) => void;
 }) {
   const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
-  const domainLabel = (o: DomainOption) => {
-    const domain = o.domain || lastDomains[o.provider.id] || `${o.provider.name} default domain`;
-    return o.hint ? `${domain} (${o.hint})` : domain;
-  };
+  // Fastmail adds "." + random characters, like "grafana.xkxzp@statecert.com".
+  const suffixOf = (o: DomainOption) => o.suffix || `.xxxxx@${lastDomains[o.provider.id] ?? `(${o.provider.name} domain)`}`;
   const [options, setOptions] = useState<DomainOption[]>([]);
   const [selected, setSelected] = useState('');
   const [prefix, setPrefix] = useState('');
@@ -49,11 +51,15 @@ export function CreateAlias({
       // Prefill with the site's host unless the user already started typing.
       setPrefix((p) => p || hostOf(o));
     });
-    Promise.allSettled(connected.map(domainsFor)).then((results) => {
-      const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-      setOptions(all);
-      setSelected((current) => current || all[0]?.key || '');
-    });
+    const loadDomains = () =>
+      Promise.allSettled(connected.map(domainsFor)).then((results) => {
+        const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+        setOptions(all);
+        setSelected((current) => (all.some((o) => o.key === current) ? current : all[0]?.key || ''));
+      });
+    loadDomains();
+    const timer = setInterval(loadDomains, DOMAINS_TTL_MS);
+    return () => clearInterval(timer);
   }, [connected]);
 
   const option = options.find((o) => o.key === selected);
@@ -88,6 +94,8 @@ export function CreateAlias({
     }
   }
 
+  const shownPrefix = option?.provider.normalizePrefix?.(prefix) ?? prefix;
+
   return (
     <form onSubmit={create} className="create">
       <div className="address-field">
@@ -100,8 +108,7 @@ export function CreateAlias({
           // A chosen domain needs a prefix; without one, SimpleLogin makes a random alias elsewhere.
           required={!!option?.value}
         />
-        <span className="at">@</span>
-        <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Domain" title={option && domainLabel(option)}>
+        <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Suffix" title={option && suffixOf(option)}>
           {options.length === 0 && <option value="">Loading…</option>}
           {connected.map(({ provider }) => {
             const own = options.filter((o) => o.provider === provider);
@@ -110,7 +117,7 @@ export function CreateAlias({
                 <optgroup key={provider.id} label={provider.name}>
                   {own.map((o) => (
                     <option key={o.key} value={o.key}>
-                      {domainLabel(o)}
+                      {suffixOf(o)}
                     </option>
                   ))}
                 </optgroup>
@@ -119,6 +126,16 @@ export function CreateAlias({
           })}
         </select>
       </div>
+      {option && (
+        <p className="preview truncate" title={`${shownPrefix}${suffixOf(option)}`}>
+          You're about to create{' '}
+          <strong>
+            {shownPrefix || (option.value ? '' : 'random')}
+            {suffixOf(option)}
+          </strong>
+          {!option.suffix && <span className="muted"> ({option.provider.name} picks the x's)</span>}
+        </p>
+      )}
       <button className="primary" disabled={busy || !selected}>
         {busy ? 'Creating…' : 'Create alias'}
       </button>

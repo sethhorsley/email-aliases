@@ -291,14 +291,19 @@ label {
 }
 
 .address-field select {
-  flex: 0 0 55%;
-  width: 55%;
-  padding-left: 2px;
+  flex: 0 0 58%;
+  width: 58%;
+  padding-left: 0;
   color: var(--muted);
 }
 
-.address-field .at {
+.preview {
+  font-size: 12px;
   color: var(--muted);
+}
+
+.preview strong {
+  color: var(--accent);
   font-weight: 600;
 }
 
