@@ -1,4 +1,4 @@
-import type { Alias, CreateAliasInput, Stat } from './types';
+import type { Alias, CreateAliasInput, Stat } from '@/lib/types';
 
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
 export const SIMPLELOGIN_API = 'https://app.simplelogin.io';

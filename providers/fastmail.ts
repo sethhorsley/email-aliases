@@ -1,4 +1,4 @@
-import type { Alias, CreateAliasInput } from './types';
+import type { Alias, CreateAliasInput } from '@/lib/types';
 
 export const FASTMAIL_API = 'https://api.fastmail.com';
 const JMAP_CORE = 'urn:ietf:params:jmap:core';

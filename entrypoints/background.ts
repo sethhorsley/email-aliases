@@ -1,4 +1,4 @@
-import { refreshAll } from '@/providers/refresh';
+import { refreshAll } from '@/lib/refresh';
 
 export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {

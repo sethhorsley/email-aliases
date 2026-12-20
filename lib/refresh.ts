@@ -1,4 +1,4 @@
-import { PROVIDERS, type Provider } from '.';
+import { PROVIDERS, type Provider } from './providers';
 
 // Runs in the background so a refresh outlives the popup, and so opening the popup several times
 // joins the refresh already running instead of starting another one.

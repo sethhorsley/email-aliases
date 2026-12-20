@@ -1,6 +1,6 @@
 import { storage } from 'wxt/utils/storage';
-import { createFastmailClient } from './fastmail';
-import { createSimpleLoginClient } from './simplelogin';
+import { createFastmailClient } from '@/providers/fastmail';
+import { createSimpleLoginClient } from '@/providers/simplelogin';
 import type { Alias, CreateAliasInput, Stat } from './types';
 
 export type AliasClient = {

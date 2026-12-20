@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { PROVIDERS, type AliasCache, type Provider } from '@/providers';
-import { refreshAll } from '@/providers/refresh';
-import type { Alias, Stat } from '@/providers/types';
+import { PROVIDERS, type AliasCache, type Provider } from '@/lib/providers';
+import { refreshAll } from '@/lib/refresh';
+import type { Alias, Stat } from '@/lib/types';
 
 type Connected = { provider: Provider; token: string };
 type View = { name: 'home' } | { name: 'settings' } | { name: 'pick' } | { name: 'key'; provider: Provider };

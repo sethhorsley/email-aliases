@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { PROVIDERS } from '.';
+import { PROVIDERS } from './providers';
 import { refreshAll } from './refresh';
 
 const simplelogin = PROVIDERS.find((p) => p.id === 'simplelogin')!;
