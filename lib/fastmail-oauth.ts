@@ -33,7 +33,12 @@ export async function pkceChallenge(verifier: string) {
   return base64url(new Uint8Array(digest));
 }
 
+// Client ID Metadata Document: an https URL serving oauth/fastmail-client.json. Fastmail fetches it
+// instead of us calling /oauth/register, which is rate-limited per IP.
+const METADATA_CLIENT_ID: string | undefined = import.meta.env.WXT_FASTMAIL_CLIENT_ID;
+
 async function getClientId(redirectUri: string) {
+  if (METADATA_CLIENT_ID) return METADATA_CLIENT_ID;
   const cached = await registeredClient.getValue();
   if (cached?.redirectUri === redirectUri) return cached.clientId;
 
