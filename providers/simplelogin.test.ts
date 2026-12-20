@@ -116,3 +116,19 @@ test('incremental list keeps going past pinned pages', async () => {
   // Pinned page 0 can't end it even though unchanged; page 1 can.
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
+
+test('disable toggles, and toggles back if the alias was already off', async () => {
+  const responses = [{ enabled: true }, { enabled: false }];
+  const fetchMock = mockFetch(() => responses.shift());
+  expect((await createSimpleLoginClient('key').disable(alias(5))).enabled).toBe(false);
+  expect(fetchMock.mock.calls.map(([u, init]) => [init!.method, new URL(String(u)).pathname])).toEqual([
+    ['POST', '/api/aliases/5/toggle'],
+    ['POST', '/api/aliases/5/toggle'],
+  ]);
+});
+
+test('delete sends DELETE', async () => {
+  const fetchMock = mockFetch(() => ({ deleted: true }));
+  await createSimpleLoginClient('key').delete(alias(5));
+  expect(fetchMock.mock.calls[0]![1]!.method).toBe('DELETE');
+});

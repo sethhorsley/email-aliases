@@ -64,9 +64,24 @@ export function createFastmailClient(token: string, onResponse?: (status: number
     return result;
   }
 
+  async function update(id: string, patch: Partial<MaskedEmail>) {
+    const { notUpdated } = await call('MaskedEmail/set', { update: { [id]: patch } });
+    if (notUpdated?.[id]) throw new Error(`Fastmail: ${notUpdated[id].description ?? notUpdated[id].type}`);
+  }
+
   return {
     async check() {
       await getSession();
+    },
+
+    async disable(m: MaskedEmail): Promise<MaskedEmail> {
+      await update(m.id, { state: 'disabled' });
+      return { ...m, state: 'disabled' };
+    },
+
+    // "deleted" is Fastmail's own delete: mail bounces and the address leaves the list.
+    async delete(m: MaskedEmail) {
+      await update(m.id, { state: 'deleted' });
     },
 
     async list(): Promise<MaskedEmail[]> {

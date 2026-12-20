@@ -496,3 +496,85 @@ label {
   font-size: 18px;
   font-weight: 650;
 }
+
+/* ---------- row actions */
+
+.alias-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.alias-row .alias {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-action {
+  flex: 0 0 auto;
+}
+
+.alias-row.is-disabled .alias-email,
+.alias-row.is-disabled .alias-meta {
+  opacity: 0.55;
+}
+
+.alias-row.is-disabled .alias-email {
+  text-decoration: line-through;
+}
+
+.danger-icon:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+/* ---------- dialog */
+
+.dialog {
+  width: 320px;
+  padding: 18px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.dialog-body {
+  margin-bottom: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dialog-body strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dialog .alert {
+  margin-bottom: 12px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+button.danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+button.danger-solid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, black);
+}

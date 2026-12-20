@@ -13,6 +13,10 @@ export type AliasClient<Raw> = {
    */
   list(onProgress?: (progress: string) => void, cached?: Raw[]): Promise<Raw[]>;
   create(input: CreateAliasInput): Promise<Raw>;
+  /** Stops delivery; returns the alias as it now is. */
+  disable(alias: Raw): Promise<Raw>;
+  /** Removes the alias for good (as far as the provider allows). */
+  delete(alias: Raw): Promise<void>;
   /** Domains create() can use. Providers without a choice leave this out. */
   domains?(): Promise<AliasDomain[]>;
   /** Provider-reported account stats, when the API has them. */

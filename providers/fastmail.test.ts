@@ -66,3 +66,24 @@ test('create turns a host-style prefix into a valid emailPrefix', async () => {
   const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
   expect(JSON.parse(init.body as string).methodCalls[0][1].create.new.emailPrefix).toBe('shop_example_co_com');
 });
+
+test('disable and delete set the masked email state', async () => {
+  const fetchMock = mockFetch(['MaskedEmail/set', { updated: { m1: null } }, '0']);
+  const client = createFastmailClient('t');
+  const m = { id: 'm1', email: 'a@x', state: 'enabled' as const, forDomain: null, description: null };
+
+  expect((await client.disable(m)).state).toBe('disabled');
+  await client.delete(m);
+  const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+  const updates = calls
+    .filter(([url]) => !url.endsWith('/session'))
+    .map(([, init]) => JSON.parse(init.body as string).methodCalls[0][1].update);
+  expect(updates).toEqual([{ m1: { state: 'disabled' } }, { m1: { state: 'deleted' } }]);
+});
+
+test('surfaces notUpdated errors', async () => {
+  mockFetch(['MaskedEmail/set', { notUpdated: { m1: { type: 'notFound' } } }, '0']);
+  await expect(
+    createFastmailClient('t').disable({ id: 'm1', email: 'a@x', state: 'enabled', forDomain: null, description: null }),
+  ).rejects.toThrow('notFound');
+});

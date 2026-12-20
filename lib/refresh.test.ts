@@ -10,7 +10,7 @@ const raw = { id: 1, email: 'a@sl.co', enabled: true, note: null, creation_times
 beforeEach(async () => {
   fakeBrowser.reset();
   list.mockReset().mockResolvedValue([raw]);
-  simplelogin.createClient = () => ({ list, check: vi.fn(), create: vi.fn() });
+  simplelogin.createClient = () => ({ list, check: vi.fn(), create: vi.fn(), disable: vi.fn(), delete: vi.fn() });
   await simplelogin.token.setValue('key');
 });
 

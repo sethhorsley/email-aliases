@@ -114,6 +114,17 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
       }
     },
 
+    // SimpleLogin only has a toggle; if the cache was stale and it was already off, toggle back.
+    async disable(a: SimpleLoginAlias): Promise<SimpleLoginAlias> {
+      let { enabled } = await request(`/api/aliases/${a.id}/toggle`, { method: 'POST' });
+      if (enabled) ({ enabled } = await request(`/api/aliases/${a.id}/toggle`, { method: 'POST' }));
+      return { ...a, enabled };
+    },
+
+    async delete(a: SimpleLoginAlias) {
+      await request(`/api/aliases/${a.id}`, { method: 'DELETE' });
+    },
+
     async create({ description, forDomain, prefix, domain }: CreateAliasInput): Promise<SimpleLoginAlias> {
       const query = `?${new URLSearchParams({ hostname: hostnameOf(forDomain) })}`;
       const note = description || undefined;

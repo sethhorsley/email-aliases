@@ -6,8 +6,10 @@ import { SORTS, type SortKey } from '@/lib/sort';
 import type { Alias } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
+import { deleteAlias, disableAlias } from '@/lib/actions';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Header } from './Header';
-import { CopyIcon, SearchIcon, SettingsIcon } from './icons';
+import { CopyIcon, DisableIcon, SearchIcon, SettingsIcon, TrashIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -17,6 +19,8 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const [refreshing, setRefreshing] = useState(false);
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
+  const [pending, setPending] = useState<string | null>(null); // key of the alias being disabled
+  const [deleting, setDeleting] = useState<{ alias: ProviderAlias; busy: boolean; error?: string } | null>(null);
   const [sort, setSort] = useState<SortKey>('newest');
 
   useEffect(() => {
@@ -56,6 +60,35 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   async function copy(email: string) {
     await navigator.clipboard.writeText(email);
     setStatus(`Copied ${email}`);
+  }
+
+  const keyOf = (a: ProviderAlias) => `${a.provider.id}:${a.id}`;
+  const tokenOf = (a: ProviderAlias) => connected.find((c) => c.provider === a.provider)!.token;
+
+  // First click disables; the row then offers delete (with confirmation).
+  async function disable(a: ProviderAlias) {
+    setPending(keyOf(a));
+    try {
+      await disableAlias(a.provider, tokenOf(a), a.id);
+      setStatus(`Disabled ${a.email}`);
+    } catch (e) {
+      setErrors((list) => [...list, `${a.provider.name}: ${(e as Error).message}`]);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return;
+    const { alias } = deleting;
+    setDeleting({ alias, busy: true });
+    try {
+      await deleteAlias(alias.provider, tokenOf(alias), alias.id);
+      setDeleting(null);
+      setStatus(`Deleted ${alias.email}`);
+    } catch (e) {
+      setDeleting({ alias, busy: false, error: (e as Error).message });
+    }
   }
 
   useEffect(() => {
@@ -114,13 +147,14 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
       <ul className="alias-list">
         {q && shown.length === 0 && <li className="empty">No aliases match “{query}”.</li>}
         {shown.map((a) => (
-          <li key={`${a.provider.id}:${a.id}`}>
+          <li key={keyOf(a)} className={a.enabled ? 'alias-row' : 'alias-row is-disabled'}>
             <button className="alias" onClick={() => copy(a.email)} title={`Copy ${a.email}`}>
               <span className="alias-main">
                 <span className="alias-email truncate">{a.email}</span>
                 <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
               </span>
               <span className="alias-side">
+                {!a.enabled && <span className="badge">Disabled</span>}
                 {connected.length > 1 && <span className={`badge badge-${a.provider.id}`}>{a.provider.name}</span>}
                 {a.createdAt > 0 && (
                   <time dateTime={new Date(a.createdAt).toISOString()}>
@@ -132,9 +166,44 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
                 <CopyIcon />
               </span>
             </button>
+            {a.enabled ? (
+              <button
+                className="icon-btn row-action"
+                onClick={() => disable(a)}
+                disabled={pending === keyOf(a)}
+                aria-label={`Disable ${a.email}`}
+                title="Disable"
+              >
+                {pending === keyOf(a) ? <span className="spinner" /> : <DisableIcon />}
+              </button>
+            ) : (
+              <button
+                className="icon-btn row-action danger-icon"
+                onClick={() => setDeleting({ alias: a, busy: false })}
+                aria-label={`Delete ${a.email}`}
+                title="Delete"
+              >
+                <TrashIcon />
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      {deleting && (
+        <ConfirmDialog
+          title="Delete alias?"
+          confirmLabel="Delete"
+          busy={deleting.busy}
+          error={deleting.error}
+          onConfirm={confirmDelete}
+          onCancel={() => !deleting.busy && setDeleting(null)}
+        >
+          <p>
+            <strong>{deleting.alias.email}</strong> will be deleted from {deleting.alias.provider.name}. Mail sent to it
+            will stop arriving. This can't be undone here.
+          </p>
+        </ConfirmDialog>
+      )}
       {status && (
         <div className="toast" role="status">
           {status}
