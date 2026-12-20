@@ -8,7 +8,7 @@ import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
 import { AliasDetail } from './AliasDetail';
 import { Header } from './Header';
-import { EditIcon, SearchIcon, SettingsIcon } from './icons';
+import { BackIcon, CopyIcon, EditIcon, SearchIcon, SettingsIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -63,7 +63,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const keyOf = (a: ProviderAlias) => `${a.provider.id}:${a.id}`;
   const tokenOf = (a: ProviderAlias) => connected.find((c) => c.provider === a.provider)!.token;
 
-  const opened = openKey ? aliases.find((a) => keyOf(a) === openKey) : undefined;
+  const opened = openKey ? aliases.find((x) => keyOf(x) === openKey) : undefined;
 
   useEffect(() => {
     if (!status) return;
@@ -90,7 +90,30 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           {e}
         </p>
       ))}
-      <div className="toolbar">
+      {opened && (
+        <div className="item-view">
+          <div className="item-head">
+            <button className="icon-btn" onClick={() => setOpenKey(null)} aria-label="Back to list" title="Back">
+              <BackIcon />
+            </button>
+            <button className="alias" onClick={() => copy(opened.email)} aria-label={`Copy ${opened.email}`} title="Click to copy">
+              <span className="alias-email item-email">
+                <span>{opened.email}</span>
+                <CopyIcon />
+              </span>
+            </button>
+          </div>
+          <div className="item-badges">
+            <span className={`badge badge-${opened.provider.id}`}>{opened.provider.name}</span>
+            <span className={`badge badge-state-${opened.deleted ? 'deleted' : opened.enabled ? 'enabled' : 'disabled'}`}>
+              {opened.deleted ? 'Deleted' : opened.enabled ? 'Enabled' : 'Disabled'}
+            </span>
+          </div>
+          <AliasDetail key={openKey} alias={opened} token={tokenOf(opened)} onStatus={setStatus} />
+        </div>
+      )}
+      {/* Kept mounted (hidden) while an alias is open, so search, sort and scroll survive going back. */}
+      <div className="toolbar" hidden={!!opened}>
         <label className="search-field">
           <SearchIcon />
           <input
@@ -118,14 +141,18 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           ))}
         </select>
       </div>
-      <ul className="alias-list">
+      <ul className="alias-list" hidden={!!opened}>
         {q && shown.length === 0 && <li className="empty">No aliases match “{query}”.</li>}
         {shown.map((a) => (
           <li key={keyOf(a)} className={a.enabled ? 'alias-row' : 'alias-row is-disabled'}>
-            {/* Left: copy. Right: badges/date, which turn into an edit button on hover. */}
+            <div className="alias-line">
+            {/* Left: copy. Right: badges/date, which turn into an Edit button on hover. */}
             <button className="alias" onClick={() => copy(a.email)} aria-label={`Copy ${a.email}`} title="Click to copy">
               <span className="alias-main">
-                <span className="alias-email truncate">{a.email}</span>
+                <span className="alias-email">
+                  <span className="truncate">{a.email}</span>
+                  <CopyIcon />
+                </span>
                 <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
               </span>
             </button>
@@ -148,20 +175,10 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
                 Edit
               </span>
             </button>
+            </div>
           </li>
         ))}
       </ul>
-      {opened && (
-        <div className="overlay">
-          <AliasDetail
-            alias={opened}
-            token={tokenOf(opened)}
-            onBack={() => setOpenKey(null)}
-            onCopy={copy}
-            onStatus={setStatus}
-          />
-        </div>
-      )}
       {status && (
         <div className="toast" role="status">
           {status}

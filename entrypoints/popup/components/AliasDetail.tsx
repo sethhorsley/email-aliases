@@ -2,24 +2,18 @@ import { useEffect, useState } from 'react';
 import { deleteAlias, setAliasDescription, setAliasEnabled, softDeleteAlias } from '@/lib/actions';
 import type { ProviderAlias } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
-import { Header } from './Header';
-import { CopyIcon } from './icons';
 
 const fullDate = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-/** One alias: copy, enable/disable, edit description, delete. Reads the live alias from the parent's
+/** Alias page body: enable/disable, edit description, delete. Gets the live alias from the parent's
  * cache-backed list, so every change shows up as soon as the cache is written. */
 export function AliasDetail({
   alias: a,
   token,
-  onBack,
-  onCopy,
   onStatus,
 }: {
   alias: ProviderAlias;
   token: string;
-  onBack: () => void;
-  onCopy: (email: string) => void;
   onStatus: (message: string) => void;
 }) {
   const [draft, setDraft] = useState(a.description);
@@ -50,29 +44,14 @@ export function AliasDetail({
     setConfirming({ busy: true });
     try {
       await deleteAlias(a.provider, token, a.id);
-      onStatus(`Permanently deleted ${a.email}`);
-      onBack();
+      onStatus(`Permanently deleted ${a.email}`); // it leaves the list, which takes the page back to it
     } catch (e) {
       setConfirming({ busy: false, error: (e as Error).message });
     }
   }
 
-  const state = a.deleted ? 'Deleted' : a.enabled ? 'Enabled' : 'Disabled';
-
   return (
-    <main className="page detail">
-      <Header title="Alias" onBack={onBack} />
-
-      <div className="detail-email">
-        <span>{a.email}</span>
-        <button className="icon-btn" onClick={() => onCopy(a.email)} aria-label={`Copy ${a.email}`} title="Copy">
-          <CopyIcon />
-        </button>
-      </div>
-      <div className="row badges">
-        <span className={`badge badge-${a.provider.id}`}>{a.provider.name}</span>
-        <span className={`badge badge-state-${state.toLowerCase()}`}>{state}</span>
-      </div>
+    <div className="alias-panel">
 
       {error && (
         <p className="alert" role="alert">
@@ -176,6 +155,6 @@ export function AliasDetail({
           </p>
         </ConfirmDialog>
       )}
-    </main>
+    </div>
   );
 }

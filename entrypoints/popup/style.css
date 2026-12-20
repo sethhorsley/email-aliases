@@ -383,7 +383,28 @@ label {
 }
 
 .alias-email {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   font-weight: 550;
+}
+
+.alias-email svg {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+/* Hovering the text says "click to copy". */
+.alias:hover .alias-email .truncate {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.alias:hover .alias-email svg {
+  color: var(--accent);
 }
 
 .alias-meta {
@@ -546,13 +567,13 @@ label {
 
 /* ---------- row actions */
 
-.alias-row {
+.alias-line {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-.alias-row .alias {
+.alias-line .alias {
   flex: 1;
   min-width: 0;
 }
@@ -639,60 +660,73 @@ button.danger-solid:hover:not(:disabled) {
   color: var(--danger);
 }
 
-/* ---------- alias detail */
+/* ---------- alias page (in place of the list, under the create form) */
 
-.page.home {
-  position: relative;
+[hidden] {
+  display: none !important;
 }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
+.item-view {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  background: var(--bg);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  margin: 0 -14px;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -8px;
+}
+
+.item-head .alias {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+}
+
+.item-email {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.item-email span {
+  overflow-wrap: anywhere;
+}
+
+.alias:hover .item-email span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.item-badges {
+  display: flex;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.badge-state-enabled {
+  --badge: #16a34a;
+}
+
+.badge-state-deleted {
+  --badge: var(--danger);
+}
+
+.alias-panel {
+  display: grid;
+  gap: 10px;
 }
 
 .toast {
   z-index: 10;
-}
-
-.detail-email {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
-.detail-email span {
-  flex: 1;
-  padding-top: 4px;
-}
-
-.detail-email .icon-btn {
-  color: var(--accent);
-}
-
-.badges {
-  margin-top: -6px;
-  gap: 6px;
-}
-
-.badges > span {
-  flex: 0 0 auto;
-}
-
-.badge-state-enabled {
-  color: #15803d;
-  background: color-mix(in srgb, #22c55e 16%, transparent);
-}
-
-.badge-state-deleted {
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 14%, transparent);
 }
 
 .switch {
