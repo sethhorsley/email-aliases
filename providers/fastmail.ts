@@ -79,9 +79,12 @@ export function createFastmailClient(token: string, onResponse?: (status: number
       return { ...m, state: 'disabled' };
     },
 
-    // "deleted" is Fastmail's own delete: mail bounces and the address leaves the list.
+    // Permanent: `destroy`, like masked-email-manager's permanentlyDeleteEmail. (state "deleted" is
+    // only a soft delete: mail bounces, but the address stays restorable in Fastmail.)
     async delete(m: MaskedEmail) {
-      await update(m.id, { state: 'deleted' });
+      const { notDestroyed } = await call('MaskedEmail/set', { destroy: [m.id] });
+      const why = notDestroyed?.[m.id];
+      if (why) throw new Error(`Fastmail: ${why.description ?? why.type}`);
     },
 
     async list(): Promise<MaskedEmail[]> {

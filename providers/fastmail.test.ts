@@ -67,18 +67,26 @@ test('create turns a host-style prefix into a valid emailPrefix', async () => {
   expect(JSON.parse(init.body as string).methodCalls[0][1].create.new.emailPrefix).toBe('shop_example_co_com');
 });
 
-test('disable and delete set the masked email state', async () => {
-  const fetchMock = mockFetch(['MaskedEmail/set', { updated: { m1: null } }, '0']);
+const m = { id: 'm1', email: 'a@x', state: 'enabled' as const, forDomain: null, description: null };
+const setArgs = (fetchMock: ReturnType<typeof mockFetch>) =>
+  (fetchMock.mock.calls as unknown as [string, RequestInit][])
+    .filter(([url]) => !url.endsWith('/session'))
+    .map(([, init]) => JSON.parse(init.body as string).methodCalls[0][1]);
+
+test('disable sets the state; delete destroys permanently', async () => {
+  const fetchMock = mockFetch(['MaskedEmail/set', { updated: { m1: null }, destroyed: ['m1'] }, '0']);
   const client = createFastmailClient('t');
-  const m = { id: 'm1', email: 'a@x', state: 'enabled' as const, forDomain: null, description: null };
 
   expect((await client.disable(m)).state).toBe('disabled');
   await client.delete(m);
-  const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
-  const updates = calls
-    .filter(([url]) => !url.endsWith('/session'))
-    .map(([, init]) => JSON.parse(init.body as string).methodCalls[0][1].update);
-  expect(updates).toEqual([{ m1: { state: 'disabled' } }, { m1: { state: 'deleted' } }]);
+  const [disable, destroy] = setArgs(fetchMock);
+  expect(disable.update).toEqual({ m1: { state: 'disabled' } });
+  expect(destroy.destroy).toEqual(['m1']);
+});
+
+test('delete surfaces notDestroyed', async () => {
+  mockFetch(['MaskedEmail/set', { notDestroyed: { m1: { type: 'forbidden', description: 'Not allowed' } } }, '0']);
+  await expect(createFastmailClient('t').delete(m)).rejects.toThrow('Not allowed');
 });
 
 test('surfaces notUpdated errors', async () => {

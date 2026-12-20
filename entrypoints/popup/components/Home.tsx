@@ -199,8 +199,8 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           onCancel={() => !deleting.busy && setDeleting(null)}
         >
           <p>
-            <strong>{deleting.alias.email}</strong> will be deleted from {deleting.alias.provider.name}. Mail sent to it
-            will stop arriving. This can't be undone here.
+            <strong>{deleting.alias.email}</strong> will be permanently deleted from {deleting.alias.provider.name}.
+            Mail sent to it will stop arriving. This can't be undone.
           </p>
         </ConfirmDialog>
       )}
