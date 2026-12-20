@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { PROVIDERS, type Provider } from '@/providers';
+import { PROVIDERS, type AliasCache, type Provider } from '@/providers';
 import type { Alias } from '@/providers/types';
 
 type Connected = { provider: Provider; token: string };
@@ -224,25 +224,27 @@ async function activeTabOrigin() {
 function Home({ connected, onSettings }: { connected: Connected[]; onSettings: () => void }) {
   const [byProvider, setByProvider] = useState<Record<string, Alias[]>>({});
   const [errors, setErrors] = useState<string[]>([]);
-  const [refreshing, setRefreshing] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState('');
 
+  // Show the cache and follow it; the background refresh writes fresh lists into it.
   useEffect(() => {
+    const unwatch = connected.map(({ provider }) => {
+      const show = (cache: AliasCache) => setByProvider((prev) => ({ ...prev, [provider.id]: cache.aliases }));
+      provider.aliases.getValue().then(show);
+      return provider.aliases.watch(show);
+    });
     setErrors([]);
-    setRefreshing(connected.length);
-    for (const { provider, token } of connected) {
-      (async () => {
-        const cached = await provider.aliases.getValue();
-        setByProvider((prev) => ({ ...prev, [provider.id]: cached.aliases }));
-        if (Date.now() - cached.fetchedAt < provider.minRefreshMs) return;
-        const fresh = await provider.createClient!(token).list();
-        setByProvider((prev) => ({ ...prev, [provider.id]: fresh }));
-        await provider.aliases.setValue({ aliases: fresh, fetchedAt: Date.now() });
-      })()
-        .catch((e: Error) => setErrors((list) => [...list, `${provider.name}: ${e.message}`]))
-        .finally(() => setRefreshing((n) => n - 1));
-    }
+    setRefreshing(true);
+    browser.runtime
+      .sendMessage('aliases:refresh')
+      .then(
+        (errs: string[]) => setErrors(errs),
+        (e: Error) => setErrors([e.message]),
+      )
+      .finally(() => setRefreshing(false));
+    return () => unwatch.forEach((u) => u());
   }, [connected]);
 
   const aliases: ProviderAlias[] = connected.flatMap(({ provider }) =>
@@ -269,19 +271,17 @@ function Home({ connected, onSettings }: { connected: Connected[]; onSettings: (
           connected={connected}
           onCancel={() => setCreating(false)}
           onCreated={async ({ provider, ...alias }) => {
-            const list = [alias, ...(byProvider[provider.id] ?? [])];
-            setByProvider((prev) => ({ ...prev, [provider.id]: list }));
             setCreating(false);
             await copy(alias.email);
-            const { fetchedAt } = await provider.aliases.getValue();
-            await provider.aliases.setValue({ aliases: list, fetchedAt });
+            const cache = await provider.aliases.getValue();
+            await provider.aliases.setValue({ ...cache, aliases: [alias, ...cache.aliases] });
           }}
         />
       ) : (
         <button onClick={() => setCreating(true)}>+ New alias</button>
       )}
       {status && <p role="status">{status}</p>}
-      {refreshing > 0 && <small className="muted">Refreshing…</small>}
+      {refreshing && <small className="muted">Refreshing…</small>}
       {errors.map((e) => (
         <p role="alert" key={e}>
           {e}

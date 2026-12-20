@@ -30,7 +30,8 @@ export function createSimpleLoginClient(token: string) {
       headers: { Authentication: token, 'Content-Type': 'application/json' },
     });
     if (res.status === 429 && retries > 0) {
-      // ponytail: waits inside the popup; if it closes mid-wait, the next open starts over.
+      // ponytail: a plain timer in the service worker; Chrome may stop an idle worker during a long
+      // wait, and then the next popup open starts over. Use chrome.alarms if that bites.
       const retryAfter = res.headers.get('Retry-After');
       await new Promise((r) => setTimeout(r, (retryAfter === null ? 60 : Number(retryAfter)) * 1000));
       return request(path, init, retries - 1);
