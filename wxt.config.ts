@@ -6,6 +6,6 @@ export default defineConfig({
   manifest: {
     name: 'Email Aliases',
     permissions: ['storage', 'activeTab'],
-    host_permissions: ['https://api.fastmail.com/*', 'http://127.0.0.1/*'],
+    host_permissions: ['https://api.fastmail.com/*', 'http://localhost/*'],
   },
 });

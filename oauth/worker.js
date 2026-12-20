@@ -4,10 +4,11 @@ const DOC = JSON.stringify({
   client_id: 'https://email-aliases-oauth.isethi.workers.dev/fastmail-client.json',
   client_name: 'Email Aliases',
   client_uri: 'https://email-aliases-oauth.isethi.workers.dev/',
-  redirect_uris: ['http://127.0.0.1/email-aliases/fastmail'],
+  redirect_uris: ['http://localhost/email-aliases/fastmail'],
   grant_types: ['authorization_code', 'refresh_token'],
   response_types: ['code'],
   application_type: 'native',
+  scope: 'urn:ietf:params:jmap:core https://www.fastmail.com/dev/maskedemail offline_access',
   token_endpoint_auth_method: 'none',
 });
 

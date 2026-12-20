@@ -1,12 +1,14 @@
 import { storage } from 'wxt/utils/storage';
 import { FASTMAIL_API, fastmailAuth, type FastmailAuth } from './fastmail';
 
-const SCOPE = 'urn:ietf:params:jmap:core https://www.fastmail.com/dev/maskedemail';
+// Must stay a subset of the scope in oauth/worker.js.
+const SCOPE = 'urn:ietf:params:jmap:core https://www.fastmail.com/dev/maskedemail offline_access';
 
 // Fastmail only accepts loopback or private-use-scheme redirects for unregistered native clients,
 // so identity.launchWebAuthFlow (chromiumapp.org) is out. Nothing listens here: the background
 // watches tab URLs and grabs the code when the auth tab lands on this address.
-export const REDIRECT_URI = 'http://127.0.0.1/email-aliases/fastmail';
+// localhost, not 127.0.0.1: Fastmail normalises loopback redirects to localhost.
+export const REDIRECT_URI = 'http://localhost/email-aliases/fastmail';
 
 // Survives the service worker being stopped while the user is logging in.
 const pending = storage.defineItem<{ verifier: string; state: string; clientId: string } | null>(

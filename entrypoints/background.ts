@@ -10,7 +10,7 @@ export default defineBackground(() => {
     return true;
   });
 
-  // Needs the http://127.0.0.1/* host permission to see the URL.
+  // Needs the http://localhost/* host permission to see the URL.
   browser.tabs.onUpdated.addListener((tabId, { url }) => {
     if (!url?.startsWith(REDIRECT_URI)) return;
     browser.tabs.remove(tabId);
