@@ -110,7 +110,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           </>
         }
       />
-      <CreateAlias connected={connected} aliases={aliases} onCreated={(alias) => copy(alias.email)} />
+      <CreateAlias connected={connected} onCreated={(alias) => copy(alias.email)} />
       {errors.map((e) => (
         <p className="alert" role="alert" key={e}>
           {e}

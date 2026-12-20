@@ -52,7 +52,12 @@ test('create with prefix uses signed suffix and default mailbox', async () => {
   await createSimpleLoginClient('key').create({ prefix: 'shop', forDomain: 'https://shop.com', domain: '@mine.com' });
 
   const [, init] = fetchMock.mock.calls.find(([u]) => String(u).includes('/custom/new'))!;
-  expect(JSON.parse(init!.body as string)).toEqual({ alias_prefix: 'shop', signed_suffix: '@mine.com.SIG', mailbox_ids: [2] });
+  expect(JSON.parse(init!.body as string)).toEqual({
+    alias_prefix: 'shop',
+    signed_suffix: '@mine.com.SIG',
+    mailbox_ids: [2],
+    note: 'Used on shop.com',
+  });
 });
 
 test('retries after a 429 using Retry-After', async () => {
@@ -131,4 +136,10 @@ test('delete sends DELETE', async () => {
   const fetchMock = mockFetch(() => ({ deleted: true }));
   await createSimpleLoginClient('key').delete(alias(5));
   expect(fetchMock.mock.calls[0]![1]!.method).toBe('DELETE');
+});
+
+test('create notes the site when no description is given', async () => {
+  const fetchMock = mockFetch(() => ({ id: 8, email: 'y@sl.co', enabled: true, note: null }));
+  await createSimpleLoginClient('key').create({ forDomain: 'https://www.github.com' });
+  expect(JSON.parse(fetchMock.mock.calls[0]![1]!.body as string)).toEqual({ note: 'Used on www.github.com' });
 });

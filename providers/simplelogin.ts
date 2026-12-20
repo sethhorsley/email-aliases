@@ -127,7 +127,9 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
 
     async create({ description, forDomain, prefix, domain }: CreateAliasInput): Promise<SimpleLoginAlias> {
       const query = `?${new URLSearchParams({ hostname: hostnameOf(forDomain) })}`;
-      const note = description || undefined;
+      // Same note style as SimpleLogin's own extension when the user wrote none.
+      const host = hostnameOf(forDomain);
+      const note = description || (host ? `Used on ${host}` : undefined);
       if (!prefix) {
         return request(`/api/alias/random/new${query}`, { method: 'POST', body: JSON.stringify({ note }) });
       }

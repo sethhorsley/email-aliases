@@ -14,7 +14,7 @@ async function activeTabOrigin() {
 const hostOf = (origin: string) => (origin ? new URL(origin).hostname.replace(/^www\./, '') : '');
 
 /** The provider's own list, or for providers that pick the domain themselves (Fastmail), one entry
- * whose domain is filled in at render time from their newest alias. */
+ * labelled with the domain their last create used (their API doesn't expose the setting). */
 async function domainsFor({ provider, token }: Connected): Promise<DomainOption[]> {
   const client = provider.createClient!(token);
   const domains: AliasDomain[] = client.domains ? await client.domains() : [{ value: '', domain: '', hint: '+random' }];
@@ -23,22 +23,14 @@ async function domainsFor({ provider, token }: Connected): Promise<DomainOption[
 
 export function CreateAlias({
   connected,
-  aliases,
   onCreated,
 }: {
   connected: Connected[];
-  /** Current alias list, used to show the domain for providers that choose it themselves. */
-  aliases: ProviderAlias[];
   onCreated: (alias: ProviderAlias) => void;
 }) {
+  const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
   const domainLabel = (o: DomainOption) => {
-    const domain =
-      o.domain ||
-      aliases
-        .filter((a) => a.provider === o.provider)
-        .reduce<ProviderAlias | undefined>((newest, a) => (!newest || a.createdAt > newest.createdAt ? a : newest), undefined)
-        ?.email.split('@')[1] ||
-      o.provider.name;
+    const domain = o.domain || lastDomains[o.provider.id] || `${o.provider.name} default domain`;
     return o.hint ? `${domain} (${o.hint})` : domain;
   };
   const [options, setOptions] = useState<DomainOption[]>([]);
@@ -49,6 +41,9 @@ export function CreateAlias({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    for (const { provider } of connected) {
+      provider.lastDomain.getValue().then((d) => d && setLastDomains((prev) => ({ ...prev, [provider.id]: d })));
+    }
     activeTabOrigin().then((o) => {
       setOrigin(o);
       // Prefill with the site's host unless the user already started typing.
@@ -73,13 +68,19 @@ export function CreateAlias({
       const raw = await provider.createClient!(token).create({
         prefix: prefix || undefined,
         domain: option.value || undefined,
+        // Site goes in forDomain only; Fastmail's docs say description is for user-written text.
         forDomain: origin,
-        description: hostOf(origin),
       });
       const cache = await provider.aliases.getValue();
       await provider.aliases.setValue({ ...cache, raw: [raw, ...cache.raw] });
+      const alias = provider.toAlias!(raw);
+      if (!option.value) {
+        const domain = alias.email.split('@')[1]!;
+        await provider.lastDomain.setValue(domain);
+        setLastDomains((prev) => ({ ...prev, [provider.id]: domain }));
+      }
       setPrefix('');
-      onCreated({ ...provider.toAlias!(raw), provider });
+      onCreated({ ...alias, provider });
     } catch (err) {
       setError((err as Error).message);
     } finally {

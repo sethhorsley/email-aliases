@@ -85,6 +85,8 @@ const provider = <Raw>(def: ProviderDef<Raw>) => {
     aliases: aliasCache(def.id),
     refreshStatus: refreshStatus(def.id),
     requests,
+    /** For providers that pick the domain themselves (Fastmail): the one their last create used. */
+    lastDomain: storage.defineItem<string | null>(`local:${def.id}_last_domain`, { fallback: null }),
   };
 };
 
