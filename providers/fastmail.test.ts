@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { createFastmailClient } from './fastmail';
+import { createFastmailClient, toAlias } from './fastmail';
 
 const session = {
   apiUrl: 'https://api.fastmail.com/jmap/api/',
@@ -16,7 +16,7 @@ function mockFetch(methodResponse: unknown) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-test('create sends MaskedEmail/set and returns the alias', async () => {
+test('create sends MaskedEmail/set and returns the raw masked email', async () => {
   const fetchMock = mockFetch([
     'MaskedEmail/set',
     { created: { new: { id: 'm1', email: 'abc@fastmail.com', createdAt: '2026-01-02T03:04:05Z' } } },
@@ -27,10 +27,10 @@ test('create sends MaskedEmail/set and returns the alias', async () => {
   expect(alias).toEqual({
     id: 'm1',
     email: 'abc@fastmail.com',
+    state: 'enabled',
     description: 'Shop',
     forDomain: 'https://shop.com',
-    enabled: true,
-    createdAt: Date.parse('2026-01-02T03:04:05Z'),
+    createdAt: '2026-01-02T03:04:05Z',
   });
   const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
   expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
@@ -52,4 +52,10 @@ test('list hides deleted aliases', async () => {
 test('surfaces JMAP method errors', async () => {
   mockFetch(['error', { type: 'forbidden', description: 'nope' }, '0']);
   await expect(createFastmailClient('t').list()).rejects.toThrow('forbidden');
+});
+
+test('toAlias normalizes a masked email', () => {
+  expect(
+    toAlias({ id: 'm1', email: 'a@x', state: 'pending', forDomain: null, description: null, createdAt: '2026-01-02T03:04:05Z', url: null }),
+  ).toEqual({ id: 'm1', email: 'a@x', description: '', forDomain: '', enabled: true, createdAt: Date.parse('2026-01-02T03:04:05Z') });
 });

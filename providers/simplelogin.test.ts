@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { createSimpleLoginClient } from './simplelogin';
+import { createSimpleLoginClient, toAlias } from './simplelogin';
 
 type Route = (url: URL, init?: RequestInit) => unknown;
 
@@ -21,7 +21,8 @@ test('list follows pages until a short page', async () => {
   const list = await createSimpleLoginClient('key').list();
 
   expect(list).toHaveLength(21);
-  expect(list[20]).toEqual({ id: '20', email: 'a20@sl.co', description: '', forDomain: '', enabled: true, createdAt: 1_020_000 });
+  expect(list[20]).toEqual(alias(20));
+  expect(toAlias(list[20]!)).toEqual({ id: '20', email: 'a20@sl.co', description: '', forDomain: '', enabled: true, createdAt: 1_020_000 });
   expect((fetchMock.mock.calls[0]![1]!.headers as Record<string, string>).Authentication).toBe('key');
 });
 

@@ -1,13 +1,14 @@
 import { storage } from 'wxt/utils/storage';
-import { createFastmailClient } from '@/providers/fastmail';
-import { createSimpleLoginClient } from '@/providers/simplelogin';
+import * as fastmail from '@/providers/fastmail';
+import * as simplelogin from '@/providers/simplelogin';
 import type { Alias, CreateAliasInput, Stat } from './types';
 
-export type AliasClient = {
+/** Talks to one provider. Returns aliases exactly as the provider sends them. */
+export type AliasClient<Raw> = {
   /** One cheap authenticated request, to validate a key. */
   check(): Promise<void>;
-  list(): Promise<Alias[]>;
-  create(input: CreateAliasInput): Promise<Alias>;
+  list(): Promise<Raw[]>;
+  create(input: CreateAliasInput): Promise<Raw>;
   /** Provider-reported account stats, when the API has them. */
   stats?(): Promise<Stat[]>;
 };
@@ -15,46 +16,60 @@ export type AliasClient = {
 // Same storage as masked-email-manager: browser.storage.sync under "<provider>_api_token".
 const apiToken = (key: string) => storage.defineItem<string | null>(`sync:${key}`, { fallback: null });
 
-// Last fetched list, shown instantly when the popup opens. Local: it can outgrow sync's quota.
-export type AliasCache = { aliases: Alias[]; fetchedAt: number };
+// Provider responses, stored whole and converted with toAlias on read, so showing another field
+// never needs a refetch. Local: it can outgrow sync's quota.
+export type AliasCache = { raw: unknown[]; fetchedAt: number };
 const aliasCache = (id: string) =>
-  storage.defineItem<AliasCache>(`local:${id}_alias_cache`, { fallback: { aliases: [], fetchedAt: 0 } });
+  storage.defineItem<AliasCache>(`local:${id}_raw_aliases`, { fallback: { raw: [], fetchedAt: 0 } });
 
-export const PROVIDERS = [
-  {
+type ProviderDef<Raw> = {
+  id: string;
+  name: string;
+  tokenHelp: string;
+  tokenUrl?: string;
+  /** Skip background refreshes within this long of the last one. */
+  minRefreshMs: number;
+  /** Undefined until the provider is implemented. */
+  createClient?: (token: string) => AliasClient<Raw>;
+  toAlias?: (raw: Raw) => Alias;
+};
+
+const provider = <Raw>(def: ProviderDef<Raw>) => ({
+  ...(def as ProviderDef<any>),
+  token: apiToken(`${def.id}_api_token`),
+  aliases: aliasCache(def.id),
+});
+
+export type Provider = ReturnType<typeof provider>;
+
+export const PROVIDERS: Provider[] = [
+  provider({
     id: 'fastmail',
     name: 'Fastmail',
     // Fastmail doesn't grant the Masked Email scope to self-registered OAuth clients, so OAuth
     // needs a manual partner registration (partnerships@fastmailteam.com).
     tokenHelp: "Create one in Fastmail's settings under API tokens, with the Masked Email scope.",
-    tokenUrl: undefined as string | undefined,
-    token: apiToken('fastmail_api_token'),
-    aliases: aliasCache('fastmail'),
     // One request per refresh, so refresh on every popup open.
     minRefreshMs: 0,
-    createClient: createFastmailClient as ((token: string) => AliasClient) | undefined,
-  },
-  {
+    createClient: fastmail.createFastmailClient,
+    toAlias: fastmail.toAlias,
+  }),
+  provider({
     id: 'simplelogin',
     name: 'SimpleLogin',
     tokenHelp: 'Create one in SimpleLogin under API Keys.',
     tokenUrl: 'https://app.simplelogin.io/dashboard/api_key',
-    token: apiToken('simplelogin_api_token'),
-    aliases: aliasCache('simplelogin'),
     // 20 aliases per request and 50 requests/minute: a full refresh is expensive.
     minRefreshMs: 5 * 60_000,
-    createClient: createSimpleLoginClient,
-  },
-  {
+    createClient: simplelogin.createSimpleLoginClient,
+    toAlias: simplelogin.toAlias,
+  }),
+  provider({
     id: 'forwardemail',
     name: 'Forward Email',
     tokenHelp: 'Create one in Forward Email under My Account → Security.',
-    tokenUrl: undefined,
-    token: apiToken('forwardemail_api_token'),
-    aliases: aliasCache('forwardemail'),
     minRefreshMs: 0,
-    createClient: undefined,
-  },
+  }),
 ];
 
-export type Provider = (typeof PROVIDERS)[number];
+export const cachedAliases = (provider: Provider, cache: AliasCache) => cache.raw.map((r) => provider.toAlias!(r));

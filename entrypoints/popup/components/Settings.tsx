@@ -29,7 +29,7 @@ export function Settings({
           () => {},
         );
       } else {
-        provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: c.aliases.length })));
+        provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: c.raw.length })));
       }
     }
   }, [connected]);

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { Provider } from '@/lib/providers';
+import type { AliasCache, Provider } from '@/lib/providers';
+import { requestRefresh } from '@/lib/refresh';
 import type { Stat } from '@/lib/types';
 import { Header } from './Header';
 
@@ -18,13 +19,26 @@ export function ProviderSettings({
 }) {
   const [token, setToken] = useState(savedToken ?? '');
   const [stats, setStats] = useState<Stat[]>([]);
+  const [cache, setCache] = useState<AliasCache | null>(null);
+  const [refresh, setRefresh] = useState<{ busy: boolean; error?: string }>({ busy: false });
+
+  useEffect(() => {
+    provider.aliases.getValue().then(setCache);
+    return provider.aliases.watch(setCache);
+  }, [provider]);
+
+  async function refreshNow() {
+    setRefresh({ busy: true });
+    const [error] = await requestRefresh({ providerId: provider.id, force: true });
+    setRefresh({ busy: false, error });
+  }
 
   useEffect(() => {
     if (!savedToken) return;
     // Cached count first, then the provider's own stats if it has an endpoint for them.
     provider.aliases
       .getValue()
-      .then((c) => setStats((prev) => (prev.length ? prev : [{ label: 'Aliases', period: 'Cached', value: c.aliases.length }])));
+      .then((c) => setStats((prev) => (prev.length ? prev : [{ label: 'Aliases', period: 'Cached', value: c.raw.length }])));
     provider.createClient!(savedToken).stats?.().then(setStats, () => {});
   }, [provider, savedToken]);
   const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
@@ -102,6 +116,19 @@ export function ProviderSettings({
         </div>
       </form>
       {check && <p role={check.ok ? 'status' : 'alert'}>{check.message}</p>}
+      {savedToken && cache && (
+        <section>
+          <h2>Cache</h2>
+          <p className="muted">
+            {cache.raw.length.toLocaleString()} aliases
+            {cache.fetchedAt > 0 && `, updated ${new Date(cache.fetchedAt).toLocaleString()}`}
+          </p>
+          <button onClick={refreshNow} disabled={refresh.busy}>
+            {refresh.busy ? 'Refreshing…' : 'Refresh aliases'}
+          </button>
+          {refresh.error && <p role="alert">{refresh.error}</p>}
+        </section>
+      )}
       {savedToken && (
         <button className="danger" onClick={remove}>
           Remove {provider.name}

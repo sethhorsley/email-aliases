@@ -3,15 +3,17 @@ import type { Alias, CreateAliasInput, Stat } from '@/lib/types';
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
 export const SIMPLELOGIN_API = 'https://app.simplelogin.io';
 
-type SimpleLoginAlias = {
+/** As SimpleLogin returns it; cached whole. Only the fields we read are typed. */
+export type SimpleLoginAlias = {
   id: number;
   email: string;
   enabled: boolean;
   note: string | null;
   creation_timestamp: number; // seconds
+  [field: string]: unknown;
 };
 
-const toAlias = (a: SimpleLoginAlias): Alias => ({
+export const toAlias = (a: SimpleLoginAlias): Alias => ({
   id: String(a.id),
   email: a.email,
   description: a.note ?? '',
@@ -70,21 +72,21 @@ export function createSimpleLoginClient(token: string) {
       ];
     },
 
-    async list(): Promise<Alias[]> {
+    async list(): Promise<SimpleLoginAlias[]> {
       const all: SimpleLoginAlias[] = [];
       // ponytail: sequential 20-per-page fetch; the popup cache hides the latency.
       for (let page = 0; ; page++) {
         const { aliases } = await request(`/api/v2/aliases?page_id=${page}`);
         all.push(...aliases);
-        if (aliases.length < 20) return all.map(toAlias);
+        if (aliases.length < 20) return all;
       }
     },
 
-    async create({ description, forDomain, prefix }: CreateAliasInput): Promise<Alias> {
+    async create({ description, forDomain, prefix }: CreateAliasInput): Promise<SimpleLoginAlias> {
       const query = `?${new URLSearchParams({ hostname: hostnameOf(forDomain) })}`;
       const note = description || undefined;
       if (!prefix) {
-        return toAlias(await request(`/api/alias/random/new${query}`, { method: 'POST', body: JSON.stringify({ note }) }));
+        return request(`/api/alias/random/new${query}`, { method: 'POST', body: JSON.stringify({ note }) });
       }
 
       // Custom prefix: needs a signed suffix and the mailbox(es) that receive the mail.
@@ -97,12 +99,10 @@ export function createSimpleLoginClient(token: string) {
       const mailbox = mailboxes.find((m: { default: boolean }) => m.default) ?? mailboxes[0];
       if (!suffix || !mailbox) throw new Error('SimpleLogin: no suffix or mailbox available');
 
-      return toAlias(
-        await request(`/api/v3/alias/custom/new${query}`, {
-          method: 'POST',
-          body: JSON.stringify({ alias_prefix: prefix, signed_suffix: suffix.signed_suffix, mailbox_ids: [mailbox.id], note }),
-        }),
-      );
+      return request(`/api/v3/alias/custom/new${query}`, {
+        method: 'POST',
+        body: JSON.stringify({ alias_prefix: prefix, signed_suffix: suffix.signed_suffix, mailbox_ids: [mailbox.id], note }),
+      });
     },
   };
 }

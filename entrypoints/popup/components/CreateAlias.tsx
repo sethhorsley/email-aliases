@@ -36,8 +36,10 @@ export function CreateAlias({
     setBusy(true);
     setError('');
     try {
-      const alias = await provider.createClient!(token).create({ description, forDomain, prefix: prefix || undefined });
-      onCreated({ ...alias, provider });
+      const raw = await provider.createClient!(token).create({ description, forDomain, prefix: prefix || undefined });
+      const cache = await provider.aliases.getValue();
+      await provider.aliases.setValue({ ...cache, raw: [raw, ...cache.raw] });
+      onCreated({ ...provider.toAlias!(raw), provider });
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

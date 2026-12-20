@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { AliasCache } from '@/lib/providers';
-import { refreshAll } from '@/lib/refresh';
+import { cachedAliases, type AliasCache } from '@/lib/providers';
+import { requestRefresh } from '@/lib/refresh';
 import type { Alias } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
@@ -17,16 +17,14 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   // Show the cache and follow it; the background refresh writes fresh lists into it.
   useEffect(() => {
     const unwatch = connected.map(({ provider }) => {
-      const show = (cache: AliasCache) => setByProvider((prev) => ({ ...prev, [provider.id]: cache.aliases }));
+      const show = (cache: AliasCache) =>
+        setByProvider((prev) => ({ ...prev, [provider.id]: cachedAliases(provider, cache) }));
       provider.aliases.getValue().then(show);
       return provider.aliases.watch(show);
     });
     setErrors([]);
     setRefreshing(true);
-    browser.runtime
-      .sendMessage('aliases:refresh')
-      // No background listener (e.g. extension not reloaded after an update): refresh here instead.
-      .catch(() => refreshAll())
+    requestRefresh()
       .then(
         (errs: string[]) => setErrors(errs),
         (e: Error) => setErrors([e.message]),
@@ -65,11 +63,9 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
         <CreateAlias
           connected={connected}
           onCancel={() => setCreating(false)}
-          onCreated={async ({ provider, ...alias }) => {
+          onCreated={async (alias) => {
             setCreating(false);
             await copy(alias.email);
-            const cache = await provider.aliases.getValue();
-            await provider.aliases.setValue({ ...cache, aliases: [alias, ...cache.aliases] });
           }}
         />
       ) : (

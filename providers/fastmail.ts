@@ -5,18 +5,20 @@ const JMAP_CORE = 'urn:ietf:params:jmap:core';
 const MASKED_EMAIL = 'https://www.fastmail.com/dev/maskedemail';
 const USING = [JMAP_CORE, MASKED_EMAIL];
 
-type MaskedEmail = {
+/** As Fastmail returns it; cached whole. Only the fields we read are typed. */
+export type MaskedEmail = {
   id: string;
   email: string;
   state: 'pending' | 'enabled' | 'disabled' | 'deleted';
   forDomain: string | null;
   description: string | null;
   createdAt?: string;
+  [field: string]: unknown;
 };
 
 type Session = { apiUrl: string; accountId: string };
 
-const toAlias = (m: MaskedEmail): Alias => ({
+export const toAlias = (m: MaskedEmail): Alias => ({
   id: m.id,
   email: m.email,
   description: m.description ?? '',
@@ -61,25 +63,26 @@ export function createFastmailClient(token: string) {
       await getSession();
     },
 
-    async list(): Promise<Alias[]> {
+    async list(): Promise<MaskedEmail[]> {
       const { list } = await call('MaskedEmail/get', { ids: null });
-      return (list as MaskedEmail[]).filter((m) => m.state !== 'deleted').map(toAlias);
+      return (list as MaskedEmail[]).filter((m) => m.state !== 'deleted');
     },
 
-    async create({ description, forDomain, prefix }: CreateAliasInput): Promise<Alias> {
+    async create({ description, forDomain, prefix }: CreateAliasInput): Promise<MaskedEmail> {
       const { created, notCreated } = await call('MaskedEmail/set', {
         create: {
           new: { state: 'enabled', description, forDomain, ...(prefix && { emailPrefix: prefix }) },
         },
       });
       if (!created?.new) throw new Error(notCreated?.new?.description ?? 'Fastmail refused to create alias');
-      return toAlias({
+      // `created` holds only server-set fields; merge in what we sent.
+      return {
         state: 'enabled',
         description: description ?? '',
         forDomain: forDomain ?? '',
         createdAt: new Date().toISOString(),
         ...created.new,
-      });
+      };
     },
   };
 }
