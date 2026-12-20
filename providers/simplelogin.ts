@@ -30,10 +30,16 @@ export function createSimpleLoginClient(token: string) {
       headers: { Authentication: token, 'Content-Type': 'application/json' },
     });
     if (res.status === 429 && retries > 0) {
-      // ponytail: a plain timer in the service worker; Chrome may stop an idle worker during a long
-      // wait, and then the next popup open starts over. Use chrome.alarms if that bites.
+      // Chrome stops a service worker after ~30s without extension API calls, which would kill a
+      // full refresh (1000+ aliases is 50+ pages, past the per-minute limit) mid-wait. Any API call
+      // resets that timer, so ping one while waiting.
       const retryAfter = res.headers.get('Retry-After');
-      await new Promise((r) => setTimeout(r, (retryAfter === null ? 60 : Number(retryAfter)) * 1000));
+      const keepAlive = setInterval(() => browser.runtime.getPlatformInfo(), 20_000);
+      try {
+        await new Promise((r) => setTimeout(r, (retryAfter === null ? 60 : Number(retryAfter)) * 1000));
+      } finally {
+        clearInterval(keepAlive);
+      }
       return request(path, init, retries - 1);
     }
     const body = await res.json().catch(() => ({}));
