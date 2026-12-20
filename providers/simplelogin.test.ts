@@ -86,3 +86,33 @@ test('domains splits suffixes into domain and hint', async () => {
     { value: '.slofb@sl.isethi.com', domain: 'sl.isethi.com', hint: '.slofb' },
   ]);
 });
+
+const page = (from: number, extra: object = {}) => Array.from({ length: 20 }, (_, i) => ({ ...alias(from + i), ...extra }));
+
+test('incremental list stops at the first unchanged page and keeps the cached rest', async () => {
+  const cached = [...page(0), ...page(20), alias(40)];
+  const newest = alias(99);
+  const fetchMock = mockFetch((url) => {
+    const p = Number(url.searchParams.get('page_id'));
+    // New alias on top shifts everything down one.
+    const all = [newest, ...cached];
+    return { aliases: all.slice(p * 20, p * 20 + 20) };
+  });
+  const list = await createSimpleLoginClient('key').list(undefined, cached);
+
+  // Page 0 has the new alias; page 1 (aliases 19..38) is unchanged, so it stops there.
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(list.map((a) => a.id)).toEqual([99, ...cached.map((a) => a.id)]);
+});
+
+test('incremental list keeps going past pinned pages', async () => {
+  const pinned = page(0, { pinned: true });
+  const cached = [...pinned, ...page(20), alias(40)];
+  const fetchMock = mockFetch((url) => {
+    const p = Number(url.searchParams.get('page_id'));
+    return { aliases: cached.slice(p * 20, p * 20 + 20) };
+  });
+  await createSimpleLoginClient('key').list(undefined, cached);
+  // Pinned page 0 can't end it even though unchanged; page 1 can.
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});

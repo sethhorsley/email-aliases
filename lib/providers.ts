@@ -7,8 +7,11 @@ import type { Alias, AliasDomain, CreateAliasInput, Stat } from './types';
 export type AliasClient<Raw> = {
   /** One cheap authenticated request, to validate a key. */
   check(): Promise<void>;
-  /** `onProgress` gets short human-readable updates during long fetches. */
-  list(onProgress?: (progress: string) => void): Promise<Raw[]>;
+  /**
+   * `onProgress` gets short human-readable updates during long fetches. With `cached`, a provider
+   * may fetch only what changed and reuse the rest; without it, it fetches everything.
+   */
+  list(onProgress?: (progress: string) => void, cached?: Raw[]): Promise<Raw[]>;
   create(input: CreateAliasInput): Promise<Raw>;
   /** Domains create() can use. Providers without a choice leave this out. */
   domains?(): Promise<AliasDomain[]>;
@@ -63,8 +66,6 @@ type ProviderDef<Raw> = {
   name: string;
   tokenHelp: string;
   tokenUrl?: string;
-  /** Skip background refreshes within this long of the last one. */
-  minRefreshMs: number;
   /** Undefined until the provider is implemented. */
   createClient?: (token: string, onResponse?: (status: number) => void) => AliasClient<Raw>;
   toAlias?: (raw: Raw) => Alias;
@@ -92,8 +93,6 @@ export const PROVIDERS: Provider[] = [
     // Fastmail doesn't grant the Masked Email scope to self-registered OAuth clients, so OAuth
     // needs a manual partner registration (partnerships@fastmailteam.com).
     tokenHelp: "Create one in Fastmail's settings under API tokens, with the Masked Email scope.",
-    // One request per refresh, so refresh on every popup open.
-    minRefreshMs: 0,
     createClient: fastmail.createFastmailClient,
     toAlias: fastmail.toAlias,
   }),
@@ -102,8 +101,6 @@ export const PROVIDERS: Provider[] = [
     name: 'SimpleLogin',
     tokenHelp: 'Create one in SimpleLogin under API Keys.',
     tokenUrl: 'https://app.simplelogin.io/dashboard/api_key',
-    // 20 aliases per request and 50 requests/minute: a full refresh is expensive.
-    minRefreshMs: 5 * 60_000,
     createClient: simplelogin.createSimpleLoginClient,
     toAlias: simplelogin.toAlias,
   }),
@@ -111,7 +108,6 @@ export const PROVIDERS: Provider[] = [
     id: 'forwardemail',
     name: 'Forward Email',
     tokenHelp: 'Create one in Forward Email under My Account → Security.',
-    minRefreshMs: 0,
   }),
 ];
 

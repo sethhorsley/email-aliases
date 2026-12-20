@@ -14,20 +14,20 @@ beforeEach(async () => {
   await simplelogin.token.setValue('key');
 });
 
-test('concurrent refreshes share one fetch, then the cache is fresh enough to skip', async () => {
+test('concurrent refreshes share one fetch', async () => {
   expect(await Promise.all([refresh(), refresh()])).toEqual([[], []]);
   expect(list).toHaveBeenCalledTimes(1);
   // Cached exactly as the provider returned it.
   expect((await simplelogin.aliases.getValue()).raw).toEqual([raw]);
-
-  await refresh();
-  expect(list).toHaveBeenCalledTimes(1);
 });
 
-test('force ignores the refresh throttle', async () => {
+test('passes the cache for incremental refreshes, but not when empty or full', async () => {
   await refresh();
-  await refresh({ providerId: 'simplelogin', force: true });
-  expect(list).toHaveBeenCalledTimes(2);
+  expect(list.mock.calls[0]![1]).toBeUndefined();
+  await refresh();
+  expect(list.mock.calls[1]![1]).toEqual([raw]);
+  await refresh({ full: true });
+  expect(list.mock.calls[2]![1]).toBeUndefined();
 });
 
 test('reports failures per provider', async () => {
@@ -46,6 +46,6 @@ test('records refresh status, including progress and failures', async () => {
   await vi.waitFor(() => expect(seen).toEqual(['refreshing:', 'refreshing:Fetched 20 aliases…', 'idle']));
 
   list.mockRejectedValue(new Error('429'));
-  await refresh({ force: true });
+  await refresh({ full: true });
   expect(await simplelogin.refreshStatus.getValue()).toMatchObject({ state: 'error', error: '429' });
 });

@@ -89,14 +89,26 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
       ];
     },
 
-    async list(onProgress?: (progress: string) => void): Promise<SimpleLoginAlias[]> {
-      const all: SimpleLoginAlias[] = [];
-      // ponytail: sequential 20-per-page fetch; the popup cache hides the latency.
+    /**
+     * The API can't filter by date, but its order is pinned first, then newest of (created, latest
+     * email activity). So anything new or changed comes first: with `cached`, stop at the first
+     * unpinned page identical to the cache and keep the cached rest. Deletions elsewhere and quiet
+     * edits (e.g. toggled on SimpleLogin's site) need a full list without `cached`.
+     */
+    async list(onProgress?: (progress: string) => void, cached?: SimpleLoginAlias[]): Promise<SimpleLoginAlias[]> {
+      const cachedJson = new Map(cached?.map((a) => [a.id, JSON.stringify(a)]));
+      const fresh: SimpleLoginAlias[] = [];
       for (let page = 0; ; page++) {
-        const { aliases } = await request(`/api/v2/aliases?page_id=${page}`, {}, onProgress);
-        all.push(...aliases);
-        onProgress?.(`Fetched ${all.length.toLocaleString()} aliases…`);
-        if (aliases.length < 20) return all;
+        const { aliases }: { aliases: SimpleLoginAlias[] } = await request(`/api/v2/aliases?page_id=${page}`, {}, onProgress);
+        fresh.push(...aliases);
+        onProgress?.(`Fetched ${fresh.length.toLocaleString()} aliases…`);
+        if (aliases.length < 20) return fresh;
+
+        const unchanged = aliases.every((a) => !a.pinned && cachedJson.get(a.id) === JSON.stringify(a));
+        if (cached && unchanged) {
+          const seen = new Set(fresh.map((a) => a.id));
+          return [...fresh, ...cached.filter((a) => !seen.has(a.id))];
+        }
       }
     },
 

@@ -36,7 +36,8 @@ export function ProviderSettings({
   }, [provider]);
 
   // Errors also land in refreshStatus, which is what's shown.
-  const refreshNow = () => requestRefresh({ providerId: provider.id, force: true });
+  // Full: the only way to pick up deletions or quiet edits made outside the extension.
+  const refreshNow = () => requestRefresh({ providerId: provider.id, full: true });
 
   useEffect(() => {
     if (!savedToken) return;

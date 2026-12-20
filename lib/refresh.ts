@@ -1,20 +1,23 @@
 import { PROVIDERS, type Provider } from './providers';
 
-export type RefreshRequest = { type: 'aliases:refresh'; providerId?: string; force?: boolean };
+/** `full` refetches everything instead of letting the provider reuse unchanged cached aliases. */
+export type RefreshRequest = { type: 'aliases:refresh'; providerId?: string; full?: boolean };
 
 // Runs in the background so a refresh outlives the popup, and so opening the popup several times
 // joins the refresh already running instead of starting another one.
 const inFlight = new Map<string, Promise<void>>();
 
-async function refreshProvider(provider: Provider, token: string, force: boolean) {
+async function refreshProvider(provider: Provider, token: string, full: boolean) {
   const cached = await provider.aliases.getValue();
-  if (!force && Date.now() - cached.fetchedAt < provider.minRefreshMs) return;
   const startedAt = Date.now();
   await provider.refreshStatus.setValue({ state: 'refreshing', startedAt });
   try {
     const raw = await provider
       .createClient!(token)
-      .list((progress) => provider.refreshStatus.setValue({ state: 'refreshing', startedAt, progress }));
+      .list(
+        (progress) => provider.refreshStatus.setValue({ state: 'refreshing', startedAt, progress }),
+        full || cached.raw.length === 0 ? undefined : cached.raw,
+      );
     await provider.aliases.setValue({ raw, fetchedAt: Date.now() });
     await provider.refreshStatus.setValue({ state: 'idle' });
   } catch (e) {
@@ -31,17 +34,17 @@ export async function clearStaleStatuses() {
 }
 
 /**
- * Refreshes connected providers' alias caches (all, or just `providerId`). `force` ignores
- * minRefreshMs. Resolves to one error message per failure.
+ * Refreshes connected providers' alias caches (all, or just `providerId`). Resolves to one error
+ * message per failure.
  */
-export async function refresh({ providerId, force = false }: Omit<RefreshRequest, 'type'> = {}): Promise<string[]> {
+export async function refresh({ providerId, full = false }: Omit<RefreshRequest, 'type'> = {}): Promise<string[]> {
   const errors = await Promise.all(
     PROVIDERS.filter((p) => !providerId || p.id === providerId).map(async (provider) => {
       const token = await provider.token.getValue();
       if (!token || !provider.createClient) return;
       let run = inFlight.get(provider.id);
       if (!run) {
-        run = refreshProvider(provider, token, force).finally(() => inFlight.delete(provider.id));
+        run = refreshProvider(provider, token, full).finally(() => inFlight.delete(provider.id));
         inFlight.set(provider.id, run);
       }
       try {
