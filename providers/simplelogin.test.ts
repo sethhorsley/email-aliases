@@ -79,9 +79,15 @@ test('stats maps the dashboard numbers', async () => {
 });
 
 test('domains keep the full suffix for display and the signed one for create', async () => {
-  mockFetch(() => ({ suffixes: [{ suffix: '.uzfdv@seth4242.com', signed_suffix: '.uzfdv@seth4242.com.SIG' }] }));
+  mockFetch(() => ({
+    suffixes: [
+      { suffix: '.uzfdv@seth4242.com', signed_suffix: '.uzfdv@seth4242.com.SIG', is_custom: true },
+      { suffix: '.ab12@simplelogin.com', signed_suffix: 'x.SIG', is_custom: false },
+    ],
+  }));
   expect(await createSimpleLoginClient('key').domains()).toEqual([
-    { value: '.uzfdv@seth4242.com.SIG', suffix: '.uzfdv@seth4242.com' },
+    { value: '.uzfdv@seth4242.com.SIG', suffix: '.uzfdv@seth4242.com', group: 'Your domains' },
+    { value: 'x.SIG', suffix: '.ab12@simplelogin.com', group: 'SimpleLogin domains' },
   ]);
 });
 

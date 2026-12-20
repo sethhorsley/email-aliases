@@ -110,20 +110,18 @@ export function CreateAlias({
         />
         <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Suffix" title={option && suffixOf(option)}>
           {options.length === 0 && <option value="">Loading…</option>}
-          {connected.map(({ provider }) => {
-            const own = options.filter((o) => o.provider === provider);
-            return (
-              own.length > 0 && (
-                <optgroup key={provider.id} label={provider.name}>
-                  {own.map((o) => (
-                    <option key={o.key} value={o.key}>
-                      {suffixOf(o)}
-                    </option>
-                  ))}
-                </optgroup>
-              )
-            );
-          })}
+          {/* One optgroup per provider + group (optgroups can't nest), in the provider's own order. */}
+          {[...new Set(options.map((o) => (o.group ? `${o.provider.name} · ${o.group}` : o.provider.name)))].map((label) => (
+            <optgroup key={label} label={label}>
+              {options
+                .filter((o) => (o.group ? `${o.provider.name} · ${o.group}` : o.provider.name) === label)
+                .map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {suffixOf(o)}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
         </select>
       </div>
       {option && (

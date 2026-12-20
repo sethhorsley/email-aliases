@@ -75,7 +75,11 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
     // call, so the value is the signed suffix itself (SimpleLogin accepts it for 10 minutes).
     async domains(): Promise<AliasDomain[]> {
       const { suffixes } = await request('/api/v5/alias/options');
-      return suffixes.map((s: { suffix: string; signed_suffix: string }) => ({ value: s.signed_suffix, suffix: s.suffix }));
+      return suffixes.map((s: { suffix: string; signed_suffix: string; is_custom: boolean }) => ({
+        value: s.signed_suffix,
+        suffix: s.suffix,
+        group: s.is_custom ? 'Your domains' : 'SimpleLogin domains',
+      }));
     },
 
     // Same numbers as the SimpleLogin dashboard; email logs are kept for 14 days.
