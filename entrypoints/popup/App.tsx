@@ -23,13 +23,15 @@ export default function App() {
   const home = () => setView({ name: 'home' });
 
   if (view.name === 'key') {
-    const existing = connected.some((c) => c.provider === view.provider);
+    const savedToken = connected.find((c) => c.provider === view.provider)?.token;
+    const back = () => setView(savedToken ? { name: 'settings' } : { name: 'pick' });
     return (
-      <ApiKeyForm
+      <ProviderSettings
         provider={view.provider}
-        existing={existing}
-        onBack={() => setView(existing ? { name: 'settings' } : { name: 'pick' })}
-        onDone={home}
+        savedToken={savedToken}
+        onBack={back}
+        onSaved={savedToken ? back : home}
+        onRemoved={() => setView({ name: 'settings' })}
       />
     );
   }
@@ -95,18 +97,20 @@ function PickProvider({
   );
 }
 
-function ApiKeyForm({
+function ProviderSettings({
   provider,
-  existing,
+  savedToken,
   onBack,
-  onDone,
+  onSaved,
+  onRemoved,
 }: {
   provider: Provider;
-  existing: boolean;
+  savedToken?: string;
   onBack: () => void;
-  onDone: () => void;
+  onSaved: () => void;
+  onRemoved: () => void;
 }) {
-  const [token, setToken] = useState('');
+  const [token, setToken] = useState(savedToken ?? '');
   const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
   const [checking, setChecking] = useState(false);
 
@@ -127,15 +131,22 @@ function ApiKeyForm({
   async function save(e: FormEvent) {
     e.preventDefault();
     await provider.token.setValue(token.trim());
-    onDone();
+    onSaved();
+  }
+
+  async function remove() {
+    if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
+    await provider.aliases.removeValue();
+    await provider.token.setValue(null);
+    onRemoved();
   }
 
   return (
     <main>
-      <Header title={existing ? `${provider.name} API key` : `Add ${provider.name}`} onBack={onBack} />
+      <Header title={savedToken ? `${provider.name} settings` : `Add ${provider.name}`} onBack={onBack} />
       <form onSubmit={save}>
         <label>
-          {existing ? 'New API key' : 'API key'}
+          API key
           <input
             type="password"
             value={token}
@@ -163,6 +174,11 @@ function ApiKeyForm({
         </div>
       </form>
       {check && <p role={check.ok ? 'status' : 'alert'}>{check.message}</p>}
+      {savedToken && (
+        <button className="danger" onClick={remove}>
+          Remove {provider.name}
+        </button>
+      )}
     </main>
   );
 }
@@ -186,15 +202,8 @@ function Settings({
         {connected.map(({ provider }) => (
           <li key={provider.id} className="row">
             <span>{provider.name}</span>
-            <button onClick={() => onEdit(provider)}>Change API key</button>
-            <button
-              onClick={async () => {
-                if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
-                await provider.aliases.removeValue();
-                await provider.token.setValue(null);
-              }}
-            >
-              Remove
+            <button className="icon" onClick={() => onEdit(provider)} aria-label={`${provider.name} settings`} title="Settings">
+              ⚙
             </button>
           </li>
         ))}
