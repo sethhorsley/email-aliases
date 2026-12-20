@@ -6,12 +6,9 @@ const JMAP_CORE = 'urn:ietf:params:jmap:core';
 const MASKED_EMAIL = 'https://www.fastmail.com/dev/maskedemail';
 const USING = [JMAP_CORE, MASKED_EMAIL];
 
-export type FastmailAuth =
-  | { kind: 'token'; token: string }
-  | { kind: 'oauth'; clientId: string; accessToken: string; refreshToken: string; expiresAt: number };
-
-// Local, not sync: OAuth refresh tokens rotate and are one-per-device.
-export const fastmailAuth = storage.defineItem<FastmailAuth | null>('local:fastmailAuth', {
+// API token with the Masked Email scope. Fastmail doesn't grant that scope to self-registered
+// OAuth clients, so OAuth needs a manual partner registration (partnerships@fastmailteam.com).
+export const fastmailToken = storage.defineItem<string | null>('local:fastmailToken', {
   fallback: null,
 });
 
@@ -33,13 +30,13 @@ const toAlias = (m: MaskedEmail): Alias => ({
   enabled: m.state === 'enabled' || m.state === 'pending',
 });
 
-export function createFastmailClient(getToken: () => Promise<string>) {
+export function createFastmailClient(token: string) {
   let session: Session | undefined;
 
   async function request(url: string, init: RequestInit = {}) {
     const res = await fetch(url, {
       ...init,
-      headers: { Authorization: `Bearer ${await getToken()}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     });
     if (!res.ok) throw new Error(`Fastmail ${res.status}: ${await res.text()}`);
     return res.json();

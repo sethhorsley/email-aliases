@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { createFastmailClient, fastmailAuth, type FastmailAuth } from '@/lib/fastmail';
-import { getFastmailToken, oauthError } from '@/lib/fastmail-oauth';
+import { createFastmailClient, fastmailToken } from '@/lib/fastmail';
 import type { Alias } from '@/lib/types';
 
 export default function App() {
-  const [auth, setAuth] = useState<FastmailAuth | null | undefined>();
+  const [token, setToken] = useState<string | null | undefined>();
 
   useEffect(() => {
-    fastmailAuth.getValue().then(setAuth);
-    return fastmailAuth.watch(setAuth);
+    fastmailToken.getValue().then(setToken);
+    return fastmailToken.watch(setToken);
   }, []);
 
-  if (auth === undefined) return null;
-  return auth ? <Aliases /> : <Connect />;
+  if (token === undefined) return null;
+  return token ? <Aliases token={token} /> : <Connect />;
 }
 
 function Connect() {
@@ -20,26 +19,13 @@ function Connect() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Errors from the background half of the OAuth flow, which finishes after the popup closed.
-  useEffect(() => {
-    oauthError.getValue().then((e) => e && setError(e));
-    return oauthError.watch((e) => e && setError(e));
-  }, []);
-
-  async function signIn() {
-    setError('');
-    // Opening the consent tab closes the popup; the background finishes the flow.
-    const res = await browser.runtime.sendMessage('fastmail:oauth');
-    if (res?.error) setError(res.error);
-  }
-
   async function saveToken(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
-      await createFastmailClient(async () => token.trim()).list();
-      await fastmailAuth.setValue({ kind: 'token', token: token.trim() });
+      await createFastmailClient(token.trim()).list();
+      await fastmailToken.setValue(token.trim());
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -50,12 +36,12 @@ function Connect() {
   return (
     <main>
       <h1>Email Aliases</h1>
-      <button onClick={signIn}>Sign in with Fastmail</button>
       <form onSubmit={saveToken}>
         <label>
-          Or paste an API token (Masked Email scope)
+          Fastmail API token
           <input type="password" value={token} onChange={(e) => setToken(e.target.value)} required />
         </label>
+        <small>Create one in Fastmail's settings under API tokens, with the Masked Email scope.</small>
         <button disabled={busy}>Save token</button>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -69,8 +55,8 @@ async function activeTabOrigin() {
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
-function Aliases() {
-  const client = useMemo(() => createFastmailClient(getFastmailToken), []);
+function Aliases({ token }: { token: string }) {
+  const client = useMemo(() => createFastmailClient(token), [token]);
   const [aliases, setAliases] = useState<Alias[]>([]);
   const [forDomain, setForDomain] = useState('');
   const [description, setDescription] = useState('');
@@ -134,7 +120,7 @@ function Aliases() {
           </li>
         ))}
       </ul>
-      <button onClick={() => fastmailAuth.setValue(null)}>Disconnect</button>
+      <button onClick={() => fastmailToken.setValue(null)}>Disconnect</button>
     </main>
   );
 }
