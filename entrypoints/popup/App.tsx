@@ -132,7 +132,14 @@ function ApiKeyForm({
           {existing ? 'New API key' : 'API key'}
           <input type="password" value={token} onChange={(e) => setToken(e.target.value)} required autoFocus />
         </label>
-        <small>{provider.tokenHelp}</small>
+        <small>
+          {provider.tokenHelp}{' '}
+          {provider.tokenUrl && (
+            <a href={provider.tokenUrl} target="_blank" rel="noreferrer">
+              Get an API key
+            </a>
+          )}
+        </small>
         <button disabled={busy}>Save</button>
       </form>
       {error && <p role="alert">{error}</p>}

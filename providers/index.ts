@@ -21,6 +21,7 @@ export const PROVIDERS = [
     // Fastmail doesn't grant the Masked Email scope to self-registered OAuth clients, so OAuth
     // needs a manual partner registration (partnerships@fastmailteam.com).
     tokenHelp: "Create one in Fastmail's settings under API tokens, with the Masked Email scope.",
+    tokenUrl: undefined as string | undefined,
     token: apiToken('fastmail_api_token'),
     aliases: aliasCache('fastmail'),
     createClient: createFastmailClient as ((token: string) => AliasClient) | undefined,
@@ -29,6 +30,7 @@ export const PROVIDERS = [
     id: 'simplelogin',
     name: 'SimpleLogin',
     tokenHelp: 'Create one in SimpleLogin under API Keys.',
+    tokenUrl: 'https://app.simplelogin.io/dashboard/api_key',
     token: apiToken('simplelogin_api_token'),
     aliases: aliasCache('simplelogin'),
     createClient: createSimpleLoginClient,
@@ -37,6 +39,7 @@ export const PROVIDERS = [
     id: 'forwardemail',
     name: 'Forward Email',
     tokenHelp: 'Create one in Forward Email under My Account → Security.',
+    tokenUrl: undefined,
     token: apiToken('forwardemail_api_token'),
     aliases: aliasCache('forwardemail'),
     createClient: undefined,
