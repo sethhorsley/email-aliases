@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { AliasCache, Provider } from '@/lib/providers';
+import type { AliasCache, Provider, RefreshStatus } from '@/lib/providers';
 import { requestRefresh } from '@/lib/refresh';
 import type { Stat } from '@/lib/types';
 import { Header } from './Header';
@@ -20,18 +20,17 @@ export function ProviderSettings({
   const [token, setToken] = useState(savedToken ?? '');
   const [stats, setStats] = useState<Stat[]>([]);
   const [cache, setCache] = useState<AliasCache | null>(null);
-  const [refresh, setRefresh] = useState<{ busy: boolean; error?: string }>({ busy: false });
+  const [status, setStatus] = useState<RefreshStatus>({ state: 'idle' });
 
   useEffect(() => {
     provider.aliases.getValue().then(setCache);
-    return provider.aliases.watch(setCache);
+    provider.refreshStatus.getValue().then(setStatus);
+    const unwatch = [provider.aliases.watch(setCache), provider.refreshStatus.watch(setStatus)];
+    return () => unwatch.forEach((u) => u());
   }, [provider]);
 
-  async function refreshNow() {
-    setRefresh({ busy: true });
-    const [error] = await requestRefresh({ providerId: provider.id, force: true });
-    setRefresh({ busy: false, error });
-  }
+  // Errors also land in refreshStatus, which is what's shown.
+  const refreshNow = () => requestRefresh({ providerId: provider.id, force: true });
 
   useEffect(() => {
     if (!savedToken) return;
@@ -123,10 +122,20 @@ export function ProviderSettings({
             {cache.raw.length.toLocaleString()} aliases
             {cache.fetchedAt > 0 && `, updated ${new Date(cache.fetchedAt).toLocaleString()}`}
           </p>
-          <button onClick={refreshNow} disabled={refresh.busy}>
-            {refresh.busy ? 'Refreshing…' : 'Refresh aliases'}
+          <button onClick={refreshNow} disabled={status.state === 'refreshing'}>
+            {status.state === 'refreshing' ? 'Refreshing…' : 'Refresh aliases'}
           </button>
-          {refresh.error && <p role="alert">{refresh.error}</p>}
+          {status.state === 'refreshing' && (
+            <p role="status" className="muted">
+              Started {new Date(status.startedAt).toLocaleTimeString()}
+              {status.progress && ` · ${status.progress}`}
+            </p>
+          )}
+          {status.state === 'error' && (
+            <p role="alert">
+              Last refresh failed at {new Date(status.at).toLocaleTimeString()}: {status.error}
+            </p>
+          )}
         </section>
       )}
       {savedToken && (

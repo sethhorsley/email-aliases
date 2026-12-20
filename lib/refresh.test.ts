@@ -34,3 +34,18 @@ test('reports failures per provider', async () => {
   list.mockRejectedValue(new Error('429'));
   expect(await refresh()).toEqual(['SimpleLogin: 429']);
 });
+
+test('records refresh status, including progress and failures', async () => {
+  const seen: string[] = [];
+  simplelogin.refreshStatus.watch((s) => seen.push(s.state === 'refreshing' ? `refreshing:${s.progress ?? ''}` : s.state));
+  list.mockImplementation(async (onProgress: (p: string) => void) => {
+    onProgress('Fetched 20 aliases…');
+    return [raw];
+  });
+  await refresh();
+  await vi.waitFor(() => expect(seen).toEqual(['refreshing:', 'refreshing:Fetched 20 aliases…', 'idle']));
+
+  list.mockRejectedValue(new Error('429'));
+  await refresh({ force: true });
+  expect(await simplelogin.refreshStatus.getValue()).toMatchObject({ state: 'error', error: '429' });
+});

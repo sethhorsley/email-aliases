@@ -33,7 +33,12 @@ const hostnameOf = (forDomain?: string) => {
 
 export function createSimpleLoginClient(token: string) {
   // Rate limits (per user): /api/v2/aliases is 50/minute, with a fixed page size of 20.
-  async function request(path: string, init: RequestInit = {}, retries = 2): Promise<any> {
+  async function request(
+    path: string,
+    init: RequestInit = {},
+    onProgress?: (progress: string) => void,
+    retries = 2,
+  ): Promise<any> {
     const res = await fetch(`${SIMPLELOGIN_API}${path}`, {
       ...init,
       headers: { Authentication: token, 'Content-Type': 'application/json' },
@@ -43,13 +48,15 @@ export function createSimpleLoginClient(token: string) {
       // full refresh (1000+ aliases is 50+ pages, past the per-minute limit) mid-wait. Any API call
       // resets that timer, so ping one while waiting.
       const retryAfter = res.headers.get('Retry-After');
+      const seconds = retryAfter === null ? 60 : Number(retryAfter);
+      onProgress?.(`Rate limited by SimpleLogin, retrying in ${seconds}s`);
       const keepAlive = setInterval(() => browser.runtime.getPlatformInfo(), 20_000);
       try {
-        await new Promise((r) => setTimeout(r, (retryAfter === null ? 60 : Number(retryAfter)) * 1000));
+        await new Promise((r) => setTimeout(r, seconds * 1000));
       } finally {
         clearInterval(keepAlive);
       }
-      return request(path, init, retries - 1);
+      return request(path, init, onProgress, retries - 1);
     }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`SimpleLogin ${res.status}: ${body.error ?? res.statusText}`);
@@ -72,12 +79,13 @@ export function createSimpleLoginClient(token: string) {
       ];
     },
 
-    async list(): Promise<SimpleLoginAlias[]> {
+    async list(onProgress?: (progress: string) => void): Promise<SimpleLoginAlias[]> {
       const all: SimpleLoginAlias[] = [];
       // ponytail: sequential 20-per-page fetch; the popup cache hides the latency.
       for (let page = 0; ; page++) {
-        const { aliases } = await request(`/api/v2/aliases?page_id=${page}`);
+        const { aliases } = await request(`/api/v2/aliases?page_id=${page}`, {}, onProgress);
         all.push(...aliases);
+        onProgress?.(`Fetched ${all.length.toLocaleString()} aliases…`);
         if (aliases.length < 20) return all;
       }
     },

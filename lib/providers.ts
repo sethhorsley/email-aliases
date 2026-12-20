@@ -7,7 +7,8 @@ import type { Alias, CreateAliasInput, Stat } from './types';
 export type AliasClient<Raw> = {
   /** One cheap authenticated request, to validate a key. */
   check(): Promise<void>;
-  list(): Promise<Raw[]>;
+  /** `onProgress` gets short human-readable updates during long fetches. */
+  list(onProgress?: (progress: string) => void): Promise<Raw[]>;
   create(input: CreateAliasInput): Promise<Raw>;
   /** Provider-reported account stats, when the API has them. */
   stats?(): Promise<Stat[]>;
@@ -21,6 +22,14 @@ const apiToken = (key: string) => storage.defineItem<string | null>(`sync:${key}
 export type AliasCache = { raw: unknown[]; fetchedAt: number };
 const aliasCache = (id: string) =>
   storage.defineItem<AliasCache>(`local:${id}_raw_aliases`, { fallback: { raw: [], fetchedAt: 0 } });
+
+// Written by whoever runs the refresh (normally the background) so any open popup can show it.
+export type RefreshStatus =
+  | { state: 'idle' }
+  | { state: 'refreshing'; startedAt: number; progress?: string }
+  | { state: 'error'; error: string; at: number };
+const refreshStatus = (id: string) =>
+  storage.defineItem<RefreshStatus>(`session:${id}_refresh_status`, { fallback: { state: 'idle' } });
 
 type ProviderDef<Raw> = {
   id: string;
@@ -38,6 +47,7 @@ const provider = <Raw>(def: ProviderDef<Raw>) => ({
   ...(def as ProviderDef<any>),
   token: apiToken(`${def.id}_api_token`),
   aliases: aliasCache(def.id),
+  refreshStatus: refreshStatus(def.id),
 });
 
 export type Provider = ReturnType<typeof provider>;

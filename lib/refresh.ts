@@ -9,8 +9,25 @@ const inFlight = new Map<string, Promise<void>>();
 async function refreshProvider(provider: Provider, token: string, force: boolean) {
   const cached = await provider.aliases.getValue();
   if (!force && Date.now() - cached.fetchedAt < provider.minRefreshMs) return;
-  const raw = await provider.createClient!(token).list();
-  await provider.aliases.setValue({ raw, fetchedAt: Date.now() });
+  const startedAt = Date.now();
+  await provider.refreshStatus.setValue({ state: 'refreshing', startedAt });
+  try {
+    const raw = await provider
+      .createClient!(token)
+      .list((progress) => provider.refreshStatus.setValue({ state: 'refreshing', startedAt, progress }));
+    await provider.aliases.setValue({ raw, fetchedAt: Date.now() });
+    await provider.refreshStatus.setValue({ state: 'idle' });
+  } catch (e) {
+    await provider.refreshStatus.setValue({ state: 'error', error: (e as Error).message, at: Date.now() });
+    throw e;
+  }
+}
+
+/** A fresh worker has nothing in flight, so any "refreshing" left over is from a stopped worker. */
+export async function clearStaleStatuses() {
+  for (const p of PROVIDERS) {
+    if ((await p.refreshStatus.getValue()).state === 'refreshing') await p.refreshStatus.setValue({ state: 'idle' });
+  }
 }
 
 /**
