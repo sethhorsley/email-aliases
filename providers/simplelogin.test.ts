@@ -9,7 +9,7 @@ function mockFetch(route: Route) {
   return fetchMock;
 }
 
-const alias = (id: number) => ({ id, email: `a${id}@sl.co`, enabled: true, note: null });
+const alias = (id: number) => ({ id, email: `a${id}@sl.co`, enabled: true, note: null, creation_timestamp: 1000 + id });
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,7 +21,7 @@ test('list follows pages until a short page', async () => {
   const list = await createSimpleLoginClient('key').list();
 
   expect(list).toHaveLength(21);
-  expect(list[20]).toEqual({ id: '20', email: 'a20@sl.co', description: '', forDomain: '', enabled: true });
+  expect(list[20]).toEqual({ id: '20', email: 'a20@sl.co', description: '', forDomain: '', enabled: true, createdAt: 1_020_000 });
   expect((fetchMock.mock.calls[0]![1]!.headers as Record<string, string>).Authentication).toBe('key');
 });
 

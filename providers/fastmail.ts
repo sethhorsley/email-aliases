@@ -11,6 +11,7 @@ type MaskedEmail = {
   state: 'pending' | 'enabled' | 'disabled' | 'deleted';
   forDomain: string | null;
   description: string | null;
+  createdAt?: string;
 };
 
 type Session = { apiUrl: string; accountId: string };
@@ -21,6 +22,7 @@ const toAlias = (m: MaskedEmail): Alias => ({
   description: m.description ?? '',
   forDomain: m.forDomain ?? '',
   enabled: m.state === 'enabled' || m.state === 'pending',
+  createdAt: m.createdAt ? Date.parse(m.createdAt) : 0,
 });
 
 export function createFastmailClient(token: string) {
@@ -71,7 +73,13 @@ export function createFastmailClient(token: string) {
         },
       });
       if (!created?.new) throw new Error(notCreated?.new?.description ?? 'Fastmail refused to create alias');
-      return toAlias({ state: 'enabled', description: description ?? '', forDomain: forDomain ?? '', ...created.new });
+      return toAlias({
+        state: 'enabled',
+        description: description ?? '',
+        forDomain: forDomain ?? '',
+        createdAt: new Date().toISOString(),
+        ...created.new,
+      });
     },
   };
 }

@@ -34,9 +34,10 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
     return () => unwatch.forEach((u) => u());
   }, [connected]);
 
-  const aliases: ProviderAlias[] = connected.flatMap(({ provider }) =>
-    (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })),
-  );
+  // All providers interleaved, newest first.
+  const aliases: ProviderAlias[] = connected
+    .flatMap(({ provider }) => (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })))
+    .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
 
   async function copy(email: string) {
     await navigator.clipboard.writeText(email);

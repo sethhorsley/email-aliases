@@ -8,7 +8,7 @@ const list = vi.fn();
 
 beforeEach(async () => {
   fakeBrowser.reset();
-  list.mockReset().mockResolvedValue([{ id: '1', email: 'a@sl.co', description: '', forDomain: '', enabled: true }]);
+  list.mockReset().mockResolvedValue([{ id: '1', email: 'a@sl.co', description: '', forDomain: '', enabled: true, createdAt: 0 }]);
   simplelogin.createClient = () => ({ list, check: vi.fn(), create: vi.fn() });
   await simplelogin.token.setValue('key');
 });

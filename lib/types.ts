@@ -4,6 +4,8 @@ export type Alias = {
   description: string;
   forDomain: string;
   enabled: boolean;
+  /** Epoch ms; 0 when unknown (e.g. a cache written before this field existed). */
+  createdAt: number;
 };
 
 export type CreateAliasInput = {

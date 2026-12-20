@@ -3,7 +3,13 @@ import type { Alias, CreateAliasInput, Stat } from '@/lib/types';
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
 export const SIMPLELOGIN_API = 'https://app.simplelogin.io';
 
-type SimpleLoginAlias = { id: number; email: string; enabled: boolean; note: string | null };
+type SimpleLoginAlias = {
+  id: number;
+  email: string;
+  enabled: boolean;
+  note: string | null;
+  creation_timestamp: number; // seconds
+};
 
 const toAlias = (a: SimpleLoginAlias): Alias => ({
   id: String(a.id),
@@ -11,6 +17,7 @@ const toAlias = (a: SimpleLoginAlias): Alias => ({
   description: a.note ?? '',
   forDomain: '',
   enabled: a.enabled,
+  createdAt: a.creation_timestamp * 1000,
 });
 
 // SimpleLogin wants a bare hostname; the popup passes an origin.

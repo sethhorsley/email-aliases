@@ -17,10 +17,21 @@ function mockFetch(methodResponse: unknown) {
 afterEach(() => vi.unstubAllGlobals());
 
 test('create sends MaskedEmail/set and returns the alias', async () => {
-  const fetchMock = mockFetch(['MaskedEmail/set', { created: { new: { id: 'm1', email: 'abc@fastmail.com' } } }, '0']);
+  const fetchMock = mockFetch([
+    'MaskedEmail/set',
+    { created: { new: { id: 'm1', email: 'abc@fastmail.com', createdAt: '2026-01-02T03:04:05Z' } } },
+    '0',
+  ]);
   const alias = await createFastmailClient('tok').create({ description: 'Shop', forDomain: 'https://shop.com' });
 
-  expect(alias).toEqual({ id: 'm1', email: 'abc@fastmail.com', description: 'Shop', forDomain: 'https://shop.com', enabled: true });
+  expect(alias).toEqual({
+    id: 'm1',
+    email: 'abc@fastmail.com',
+    description: 'Shop',
+    forDomain: 'https://shop.com',
+    enabled: true,
+    createdAt: Date.parse('2026-01-02T03:04:05Z'),
+  });
   const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
   expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
   expect(JSON.parse(init.body as string).methodCalls[0]).toEqual([
