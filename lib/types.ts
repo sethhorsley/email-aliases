@@ -6,6 +6,8 @@ export type Alias = {
   enabled: boolean;
   /** Epoch ms; 0 when unknown (e.g. a cache written before this field existed). */
   createdAt: number;
+  /** Epoch ms of the last received/forwarded email, if the provider reports it. */
+  lastActivityAt?: number;
 };
 
 export type CreateAliasInput = {

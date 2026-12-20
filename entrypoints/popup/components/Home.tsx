@@ -1,10 +1,14 @@
+import { storage } from 'wxt/utils/storage';
 import { useEffect, useState } from 'react';
 import { cachedAliases, type AliasCache } from '@/lib/providers';
 import { requestRefresh } from '@/lib/refresh';
+import { SORTS, type SortKey } from '@/lib/sort';
 import type { Alias } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
 import { Header } from './Header';
+
+const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
 export function Home({ connected, onSettings }: { connected: Connected[]; onSettings: () => void }) {
   const [byProvider, setByProvider] = useState<Record<string, Alias[]>>({});
@@ -12,6 +16,11 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const [refreshing, setRefreshing] = useState(false);
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortKey>('newest');
+
+  useEffect(() => {
+    homeSort.getValue().then(setSort);
+  }, []);
 
   // Show the cache and follow it; the background refresh writes fresh lists into it.
   useEffect(() => {
@@ -32,10 +41,10 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
     return () => unwatch.forEach((u) => u());
   }, [connected]);
 
-  // All providers interleaved, newest first.
+  // All providers interleaved in one list.
   const aliases: ProviderAlias[] = connected
     .flatMap(({ provider }) => (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })))
-    .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+    .sort(SORTS[sort].compare);
 
   // ponytail: substring match over the cache; swap in fuzzy search if this feels too strict.
   const q = query.trim().toLowerCase();
@@ -66,14 +75,30 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           {e}
         </p>
       ))}
-      <input
-        type="search"
-        className="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={`Search ${aliases.length.toLocaleString()} aliases`}
-        aria-label="Search aliases"
-      />
+      <div className="row search">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={`Search ${aliases.length.toLocaleString()} aliases`}
+          aria-label="Search aliases"
+        />
+        <select
+          value={sort}
+          onChange={(e) => {
+            const key = e.target.value as SortKey;
+            setSort(key);
+            homeSort.setValue(key);
+          }}
+          aria-label="Sort aliases"
+        >
+          {Object.entries(SORTS).map(([key, { label }]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
       {q && shown.length === 0 && <p className="muted">No aliases match “{query}”.</p>}
       <ul>
         {shown.map((a) => {

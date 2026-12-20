@@ -13,6 +13,7 @@ export type MaskedEmail = {
   forDomain: string | null;
   description: string | null;
   createdAt?: string;
+  lastMessageAt?: string | null;
   [field: string]: unknown;
 };
 
@@ -25,6 +26,7 @@ export const toAlias = (m: MaskedEmail): Alias => ({
   forDomain: m.forDomain ?? '',
   enabled: m.state === 'enabled' || m.state === 'pending',
   createdAt: m.createdAt ? Date.parse(m.createdAt) : 0,
+  lastActivityAt: m.lastMessageAt ? Date.parse(m.lastMessageAt) : undefined,
 });
 
 export function createFastmailClient(token: string, onResponse?: (status: number) => void) {

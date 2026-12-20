@@ -123,9 +123,16 @@ button.danger {
 }
 
 .search {
-  width: 100%;
-  box-sizing: border-box;
   margin-top: 10px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search select {
+  max-width: 45%;
 }
 
 .create .row > input {

@@ -10,6 +10,7 @@ export type SimpleLoginAlias = {
   enabled: boolean;
   note: string | null;
   creation_timestamp: number; // seconds
+  latest_activity?: { timestamp: number } | null; // seconds
   [field: string]: unknown;
 };
 
@@ -20,6 +21,7 @@ export const toAlias = (a: SimpleLoginAlias): Alias => ({
   forDomain: '',
   enabled: a.enabled,
   createdAt: a.creation_timestamp * 1000,
+  lastActivityAt: a.latest_activity ? a.latest_activity.timestamp * 1000 : undefined,
 });
 
 // SimpleLogin wants a bare hostname; the popup passes an origin.
