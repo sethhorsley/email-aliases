@@ -121,10 +121,10 @@ test('incremental list keeps going past pinned pages', async () => {
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
-test('disable toggles, and toggles back if the alias was already off', async () => {
+test('setEnabled toggles, and toggles back if the alias already had that state', async () => {
   const responses = [{ enabled: true }, { enabled: false }];
   const fetchMock = mockFetch(() => responses.shift());
-  expect((await createSimpleLoginClient('key').disable(alias(5))).enabled).toBe(false);
+  expect((await createSimpleLoginClient('key').setEnabled(alias(5), false)).enabled).toBe(false);
   expect(fetchMock.mock.calls.map(([u, init]) => [init!.method, new URL(String(u)).pathname])).toEqual([
     ['POST', '/api/aliases/5/toggle'],
     ['POST', '/api/aliases/5/toggle'],
@@ -141,4 +141,11 @@ test('create notes the site when no description is given', async () => {
   const fetchMock = mockFetch(() => ({ id: 8, email: 'y@sl.co', enabled: true, note: null }));
   await createSimpleLoginClient('key').create({ forDomain: 'https://www.github.com' });
   expect(JSON.parse(fetchMock.mock.calls[0]![1]!.body as string)).toEqual({ note: 'Used on www.github.com' });
+});
+
+test('setDescription PATCHes the note', async () => {
+  const fetchMock = mockFetch(() => ({ ok: true }));
+  expect((await createSimpleLoginClient('key').setDescription(alias(5), 'shop')).note).toBe('shop');
+  const [u, init] = fetchMock.mock.calls[0]!;
+  expect([init!.method, new URL(String(u)).pathname, init!.body]).toEqual(['PATCH', '/api/aliases/5', '{"note":"shop"}']);
 });

@@ -116,11 +116,16 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
       }
     },
 
-    // SimpleLogin only has a toggle; if the cache was stale and it was already off, toggle back.
-    async disable(a: SimpleLoginAlias): Promise<SimpleLoginAlias> {
+    // SimpleLogin only has a toggle; if the cache was stale and it already had that state, toggle back.
+    async setEnabled(a: SimpleLoginAlias, want: boolean): Promise<SimpleLoginAlias> {
       let { enabled } = await request(`/api/aliases/${a.id}/toggle`, { method: 'POST' });
-      if (enabled) ({ enabled } = await request(`/api/aliases/${a.id}/toggle`, { method: 'POST' }));
+      if (enabled !== want) ({ enabled } = await request(`/api/aliases/${a.id}/toggle`, { method: 'POST' }));
       return { ...a, enabled };
+    },
+
+    async setDescription(a: SimpleLoginAlias, note: string): Promise<SimpleLoginAlias> {
+      await request(`/api/aliases/${a.id}`, { method: 'PATCH', body: JSON.stringify({ note }) });
+      return { ...a, note };
     },
 
     async delete(a: SimpleLoginAlias) {

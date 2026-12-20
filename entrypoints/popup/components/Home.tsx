@@ -6,10 +6,9 @@ import { SORTS, type SortKey } from '@/lib/sort';
 import type { Alias } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
-import { deleteAlias, disableAlias, softDeleteAlias } from '@/lib/actions';
-import { ConfirmDialog } from './ConfirmDialog';
+import { AliasDetail } from './AliasDetail';
 import { Header } from './Header';
-import { CopyIcon, DisableIcon, SearchIcon, SettingsIcon, TrashIcon } from './icons';
+import { ChevronIcon, CopyIcon, SearchIcon, SettingsIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -19,8 +18,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const [refreshing, setRefreshing] = useState(false);
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
-  const [pending, setPending] = useState<string | null>(null); // key of the alias being disabled
-  const [deleting, setDeleting] = useState<{ alias: ProviderAlias; busy: boolean; error?: string } | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>('newest');
 
   useEffect(() => {
@@ -65,37 +63,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const keyOf = (a: ProviderAlias) => `${a.provider.id}:${a.id}`;
   const tokenOf = (a: ProviderAlias) => connected.find((c) => c.provider === a.provider)!.token;
 
-  const canSoftDelete = (a: ProviderAlias) => !!a.provider.createClient!(tokenOf(a)).softDelete;
-  // Like masked-email-manager: only never-used, already-deleted addresses can be destroyed.
-  const canDestroy = (a: ProviderAlias) => !a.deleted || !a.lastActivityAt;
-
-  // Enabled → disable. Disabled → soft delete where the provider has it (Fastmail), otherwise
-  // permanent delete with confirmation. Soft-deleted → permanent delete with confirmation.
-  async function act(a: ProviderAlias, action: 'disable' | 'softDelete') {
-    setPending(keyOf(a));
-    try {
-      if (action === 'disable') await disableAlias(a.provider, tokenOf(a), a.id);
-      else await softDeleteAlias(a.provider, tokenOf(a), a.id);
-      setStatus(`${action === 'disable' ? 'Disabled' : 'Deleted'} ${a.email}`);
-    } catch (e) {
-      setErrors((list) => [...list, `${a.provider.name}: ${(e as Error).message}`]);
-    } finally {
-      setPending(null);
-    }
-  }
-
-  async function confirmDelete() {
-    if (!deleting) return;
-    const { alias } = deleting;
-    setDeleting({ alias, busy: true });
-    try {
-      await deleteAlias(alias.provider, tokenOf(alias), alias.id);
-      setDeleting(null);
-      setStatus(`Permanently deleted ${alias.email}`);
-    } catch (e) {
-      setDeleting({ alias, busy: false, error: (e as Error).message });
-    }
-  }
+  const opened = openKey ? aliases.find((a) => keyOf(a) === openKey) : undefined;
 
   useEffect(() => {
     if (!status) return;
@@ -154,7 +122,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
         {q && shown.length === 0 && <li className="empty">No aliases match “{query}”.</li>}
         {shown.map((a) => (
           <li key={keyOf(a)} className={a.enabled ? 'alias-row' : 'alias-row is-disabled'}>
-            <button className="alias" onClick={() => copy(a.email)} title={`Copy ${a.email}`}>
+            <button className="alias" onClick={() => setOpenKey(keyOf(a))} title={`Open ${a.email}`}>
               <span className="alias-main">
                 <span className="alias-email truncate">{a.email}</span>
                 <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
@@ -173,58 +141,25 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
                 )}
               </span>
               <span className="copy-hint">
-                <CopyIcon />
+                <ChevronIcon />
               </span>
             </button>
-            {pending === keyOf(a) ? (
-              <span className="icon-btn row-action" aria-label="Working…">
-                <span className="spinner" />
-              </span>
-            ) : a.enabled ? (
-              <button className="icon-btn row-action" onClick={() => act(a, 'disable')} aria-label={`Disable ${a.email}`} title="Disable">
-                <DisableIcon />
-              </button>
-            ) : !a.deleted && canSoftDelete(a) ? (
-              <button
-                className="icon-btn row-action danger-icon"
-                onClick={() => act(a, 'softDelete')}
-                aria-label={`Delete ${a.email}`}
-                title="Delete (mail bounces; can be permanently deleted after)"
-              >
-                <TrashIcon />
-              </button>
-            ) : canDestroy(a) ? (
-              <button
-                className={`icon-btn row-action danger-icon${a.deleted ? ' is-danger' : ''}`}
-                onClick={() => setDeleting({ alias: a, busy: false })}
-                aria-label={`Permanently delete ${a.email}`}
-                title="Permanently delete"
-              >
-                <TrashIcon />
-              </button>
-            ) : (
-              <span
-                className="icon-btn row-action"
-                title={`${a.provider.name} only allows permanently deleting addresses that never received mail`}
-              />
-            )}
+            <button className="icon-btn row-action" onClick={() => copy(a.email)} aria-label={`Copy ${a.email}`} title="Copy">
+              <CopyIcon />
+            </button>
           </li>
         ))}
       </ul>
-      {deleting && (
-        <ConfirmDialog
-          title="Permanently delete alias?"
-          confirmLabel="Delete permanently"
-          busy={deleting.busy}
-          error={deleting.error}
-          onConfirm={confirmDelete}
-          onCancel={() => !deleting.busy && setDeleting(null)}
-        >
-          <p>
-            <strong>{deleting.alias.email}</strong> will be permanently deleted from {deleting.alias.provider.name}.
-            Mail sent to it will stop arriving. This can't be undone.
-          </p>
-        </ConfirmDialog>
+      {opened && (
+        <div className="overlay">
+          <AliasDetail
+            alias={opened}
+            token={tokenOf(opened)}
+            onBack={() => setOpenKey(null)}
+            onCopy={copy}
+            onStatus={setStatus}
+          />
+        </div>
       )}
       {status && (
         <div className="toast" role="status">

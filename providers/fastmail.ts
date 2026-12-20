@@ -75,9 +75,15 @@ export function createFastmailClient(token: string, onResponse?: (status: number
       await getSession();
     },
 
-    async disable(m: MaskedEmail): Promise<MaskedEmail> {
-      await update(m.id, { state: 'disabled' });
-      return { ...m, state: 'disabled' };
+    async setEnabled(m: MaskedEmail, enabled: boolean): Promise<MaskedEmail> {
+      const state = enabled ? 'enabled' : 'disabled';
+      await update(m.id, { state });
+      return { ...m, state };
+    },
+
+    async setDescription(m: MaskedEmail, description: string): Promise<MaskedEmail> {
+      await update(m.id, { description });
+      return { ...m, description };
     },
 
     // Soft delete, like masked-email-manager's deleteEmail: mail bounces, the address stays listed.

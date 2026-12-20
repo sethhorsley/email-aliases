@@ -13,8 +13,9 @@ export type AliasClient<Raw> = {
    */
   list(onProgress?: (progress: string) => void, cached?: Raw[]): Promise<Raw[]>;
   create(input: CreateAliasInput): Promise<Raw>;
-  /** Stops delivery; returns the alias as it now is. */
-  disable(alias: Raw): Promise<Raw>;
+  /** Turns delivery on or off; returns the alias as it now is. */
+  setEnabled(alias: Raw, enabled: boolean): Promise<Raw>;
+  setDescription(alias: Raw, description: string): Promise<Raw>;
   /** Soft delete, for providers that keep deleted aliases around (Fastmail); returns the alias as it now is. */
   softDelete?(alias: Raw): Promise<Raw>;
   /** Removes the alias for good (as far as the provider allows). */

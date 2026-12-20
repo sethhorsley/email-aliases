@@ -74,15 +74,17 @@ const setArgs = (fetchMock: ReturnType<typeof mockFetch>) =>
     .filter(([url]) => !url.endsWith('/session'))
     .map(([, init]) => JSON.parse(init.body as string).methodCalls[0][1]);
 
-test('disable and softDelete set the state; delete destroys permanently', async () => {
+test('setEnabled, setDescription and softDelete update; delete destroys permanently', async () => {
   const fetchMock = mockFetch(['MaskedEmail/set', { updated: { m1: null }, destroyed: ['m1'] }, '0']);
   const client = createFastmailClient('t');
 
-  expect((await client.disable(m)).state).toBe('disabled');
+  expect((await client.setEnabled(m, false)).state).toBe('disabled');
+  expect((await client.setDescription(m, 'shop')).description).toBe('shop');
   expect((await client.softDelete(m)).state).toBe('deleted');
   await client.delete(m);
-  const [disable, soft, destroy] = setArgs(fetchMock);
+  const [disable, describe, soft, destroy] = setArgs(fetchMock);
   expect(disable.update).toEqual({ m1: { state: 'disabled' } });
+  expect(describe.update).toEqual({ m1: { description: 'shop' } });
   expect(soft.update).toEqual({ m1: { state: 'deleted' } });
   expect(destroy.destroy).toEqual(['m1']);
 });
@@ -95,6 +97,6 @@ test('delete surfaces notDestroyed', async () => {
 test('surfaces notUpdated errors', async () => {
   mockFetch(['MaskedEmail/set', { notUpdated: { m1: { type: 'notFound' } } }, '0']);
   await expect(
-    createFastmailClient('t').disable({ id: 'm1', email: 'a@x', state: 'enabled', forDomain: null, description: null }),
+    createFastmailClient('t').setEnabled({ id: 'm1', email: 'a@x', state: 'enabled', forDomain: null, description: null }, false),
   ).rejects.toThrow('notFound');
 });
