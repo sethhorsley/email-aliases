@@ -1,0 +1,39 @@
+import { storage } from 'wxt/utils/storage';
+import { createFastmailClient } from './fastmail';
+import type { Alias, CreateAliasInput } from './types';
+
+export type AliasClient = {
+  list(): Promise<Alias[]>;
+  create(input: CreateAliasInput): Promise<Alias>;
+};
+
+// Same storage as masked-email-manager: browser.storage.sync under "<provider>_api_token".
+const apiToken = (key: string) => storage.defineItem<string | null>(`sync:${key}`, { fallback: null });
+
+export const PROVIDERS = [
+  {
+    id: 'fastmail',
+    name: 'Fastmail',
+    // Fastmail doesn't grant the Masked Email scope to self-registered OAuth clients, so OAuth
+    // needs a manual partner registration (partnerships@fastmailteam.com).
+    tokenHelp: "Create one in Fastmail's settings under API tokens, with the Masked Email scope.",
+    token: apiToken('fastmail_api_token'),
+    createClient: createFastmailClient as ((token: string) => AliasClient) | undefined,
+  },
+  {
+    id: 'simplelogin',
+    name: 'SimpleLogin',
+    tokenHelp: 'Create one in SimpleLogin under API Keys.',
+    token: apiToken('simplelogin_api_token'),
+    createClient: undefined,
+  },
+  {
+    id: 'forwardemail',
+    name: 'Forward Email',
+    tokenHelp: 'Create one in Forward Email under My Account → Security.',
+    token: apiToken('forwardemail_api_token'),
+    createClient: undefined,
+  },
+];
+
+export type Provider = (typeof PROVIDERS)[number];

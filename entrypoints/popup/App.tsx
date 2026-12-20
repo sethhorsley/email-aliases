@@ -1,31 +1,56 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { createFastmailClient, fastmailToken } from '@/lib/fastmail';
+import { PROVIDERS, type Provider } from '@/lib/providers';
 import type { Alias } from '@/lib/types';
 
 export default function App() {
-  const [token, setToken] = useState<string | null | undefined>();
+  // Token per provider; undefined while loading.
+  const [tokens, setTokens] = useState<(string | null)[] | undefined>();
+  const [picked, setPicked] = useState<Provider | null>(null);
 
   useEffect(() => {
-    fastmailToken.getValue().then(setToken);
-    return fastmailToken.watch(setToken);
+    const load = () => Promise.all(PROVIDERS.map((p) => p.token.getValue())).then(setTokens);
+    load();
+    const unwatch = PROVIDERS.map((p) => p.token.watch(load));
+    return () => unwatch.forEach((u) => u());
   }, []);
 
-  if (token === undefined) return null;
-  return token ? <Aliases token={token} /> : <Connect />;
+  if (!tokens) return null;
+  // ponytail: shows the first connected provider; add a switcher once a second provider works.
+  const i = tokens.findIndex(Boolean);
+  if (i >= 0) return <Aliases provider={PROVIDERS[i]!} token={tokens[i]!} />;
+  if (picked) return <ApiKeyForm provider={picked} onBack={() => setPicked(null)} />;
+  return <PickProvider onPick={setPicked} />;
 }
 
-function Connect() {
+function PickProvider({ onPick }: { onPick: (p: Provider) => void }) {
+  return (
+    <main>
+      <h1>Email Aliases</h1>
+      <p>Which provider do you want to add?</p>
+      <div className="providers">
+        {PROVIDERS.map((p) => (
+          <button key={p.id} onClick={() => onPick(p)} disabled={!p.createClient}>
+            {p.name}
+            {!p.createClient && <small> (coming soon)</small>}
+          </button>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function ApiKeyForm({ provider, onBack }: { provider: Provider; onBack: () => void }) {
   const [token, setToken] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function saveToken(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
-      await createFastmailClient(token.trim()).list();
-      await fastmailToken.setValue(token.trim());
+      await provider.createClient!(token.trim()).list();
+      await provider.token.setValue(token.trim());
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -35,14 +60,17 @@ function Connect() {
 
   return (
     <main>
-      <h1>Email Aliases</h1>
-      <form onSubmit={saveToken}>
+      <button className="link" onClick={onBack}>
+        ← Back
+      </button>
+      <h1>Add {provider.name}</h1>
+      <form onSubmit={save}>
         <label>
-          Fastmail API token
-          <input type="password" value={token} onChange={(e) => setToken(e.target.value)} required />
+          API key
+          <input type="password" value={token} onChange={(e) => setToken(e.target.value)} required autoFocus />
         </label>
-        <small>Create one in Fastmail's settings under API tokens, with the Masked Email scope.</small>
-        <button disabled={busy}>Save token</button>
+        <small>{provider.tokenHelp}</small>
+        <button disabled={busy}>Save</button>
       </form>
       {error && <p role="alert">{error}</p>}
     </main>
@@ -55,8 +83,8 @@ async function activeTabOrigin() {
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
-function Aliases({ token }: { token: string }) {
-  const client = useMemo(() => createFastmailClient(token), [token]);
+function Aliases({ provider, token }: { provider: Provider; token: string }) {
+  const client = useMemo(() => provider.createClient!(token), [provider, token]);
   const [aliases, setAliases] = useState<Alias[]>([]);
   const [forDomain, setForDomain] = useState('');
   const [description, setDescription] = useState('');
@@ -93,7 +121,7 @@ function Aliases({ token }: { token: string }) {
 
   return (
     <main>
-      <h1>Email Aliases</h1>
+      <h1>{provider.name} aliases</h1>
       <form onSubmit={create}>
         <label>
           Description
@@ -120,7 +148,7 @@ function Aliases({ token }: { token: string }) {
           </li>
         ))}
       </ul>
-      <button onClick={() => fastmailToken.setValue(null)}>Disconnect</button>
+      <button onClick={() => provider.token.setValue(null)}>Disconnect</button>
     </main>
   );
 }

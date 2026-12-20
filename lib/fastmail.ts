@@ -1,16 +1,9 @@
-import { storage } from 'wxt/utils/storage';
 import type { Alias, CreateAliasInput } from './types';
 
 export const FASTMAIL_API = 'https://api.fastmail.com';
 const JMAP_CORE = 'urn:ietf:params:jmap:core';
 const MASKED_EMAIL = 'https://www.fastmail.com/dev/maskedemail';
 const USING = [JMAP_CORE, MASKED_EMAIL];
-
-// API token with the Masked Email scope. Fastmail doesn't grant that scope to self-registered
-// OAuth clients, so OAuth needs a manual partner registration (partnerships@fastmailteam.com).
-export const fastmailToken = storage.defineItem<string | null>('local:fastmailToken', {
-  fallback: null,
-});
 
 type MaskedEmail = {
   id: string;
