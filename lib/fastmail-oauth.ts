@@ -3,7 +3,21 @@ import { FASTMAIL_API, fastmailAuth, type FastmailAuth } from './fastmail';
 
 const SCOPE = 'urn:ietf:params:jmap:core https://www.fastmail.com/dev/maskedemail';
 
-// Dynamically registered client, tied to this browser's identity redirect URL.
+// Fastmail only accepts loopback or private-use-scheme redirects for unregistered native clients,
+// so identity.launchWebAuthFlow (chromiumapp.org) is out. Nothing listens here: the background
+// watches tab URLs and grabs the code when the auth tab lands on this address.
+export const REDIRECT_URI = 'http://127.0.0.1/email-aliases/fastmail';
+
+// Survives the service worker being stopped while the user is logging in.
+const pending = storage.defineItem<{ verifier: string; state: string; clientId: string } | null>(
+  'session:fastmailOAuthPending',
+  { fallback: null },
+);
+
+export const oauthError = storage.defineItem<string | null>('session:fastmailOAuthError', {
+  fallback: null,
+});
+
 const registeredClient = storage.defineItem<{ clientId: string; redirectUri: string } | null>(
   'local:fastmailClient',
   { fallback: null },
@@ -57,36 +71,41 @@ async function tokenRequest(params: Record<string, string>): Promise<FastmailAut
   };
 }
 
-/** Interactive login. Must run in the background: the popup closes when the auth window opens. */
-export async function connectFastmailOAuth() {
-  const redirectUri = browser.identity.getRedirectURL();
-  const clientId = await getClientId(redirectUri);
+/** Opens Fastmail's consent page in a tab; finishFastmailOAuth completes it. */
+export async function startFastmailOAuth() {
+  await oauthError.setValue(null);
+  const clientId = await getClientId(REDIRECT_URI);
   const verifier = randomString();
   const state = randomString();
+  await pending.setValue({ verifier, state, clientId });
 
   const authUrl = new URL(`${FASTMAIL_API}/oauth/authorize`);
   authUrl.search = new URLSearchParams({
     response_type: 'code',
     client_id: clientId,
-    redirect_uri: redirectUri,
+    redirect_uri: REDIRECT_URI,
     scope: SCOPE,
     state,
     code_challenge: await pkceChallenge(verifier),
     code_challenge_method: 'S256',
   }).toString();
+  await browser.tabs.create({ url: authUrl.href });
+}
 
-  const result = await browser.identity.launchWebAuthFlow({ url: authUrl.href, interactive: true });
-  const params = new URL(result!).searchParams;
+export async function finishFastmailOAuth(redirectedTo: string) {
+  const flow = await pending.getValue();
+  await pending.setValue(null);
+  const params = new URL(redirectedTo).searchParams;
   if (params.get('error')) throw new Error(`Fastmail: ${params.get('error_description') ?? params.get('error')}`);
-  if (params.get('state') !== state) throw new Error('OAuth state mismatch');
+  if (!flow || params.get('state') !== flow.state) throw new Error('OAuth state mismatch, try again');
 
   await fastmailAuth.setValue(
     await tokenRequest({
       grant_type: 'authorization_code',
-      client_id: clientId,
-      redirect_uri: redirectUri,
+      client_id: flow.clientId,
+      redirect_uri: REDIRECT_URI,
       code: params.get('code')!,
-      code_verifier: verifier,
+      code_verifier: flow.verifier,
     }),
   );
 }

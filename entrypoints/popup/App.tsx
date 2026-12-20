@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createFastmailClient, fastmailAuth, type FastmailAuth } from '@/lib/fastmail';
-import { getFastmailToken } from '@/lib/fastmail-oauth';
+import { getFastmailToken, oauthError } from '@/lib/fastmail-oauth';
 import type { Alias } from '@/lib/types';
 
 export default function App() {
@@ -20,9 +20,15 @@ function Connect() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Errors from the background half of the OAuth flow, which finishes after the popup closed.
+  useEffect(() => {
+    oauthError.getValue().then((e) => e && setError(e));
+    return oauthError.watch((e) => e && setError(e));
+  }, []);
+
   async function signIn() {
     setError('');
-    // The popup usually closes when the auth window opens; the background finishes the flow.
+    // Opening the consent tab closes the popup; the background finishes the flow.
     const res = await browser.runtime.sendMessage('fastmail:oauth');
     if (res?.error) setError(res.error);
   }

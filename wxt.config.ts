@@ -5,7 +5,7 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
     name: 'Email Aliases',
-    permissions: ['storage', 'identity', 'activeTab'],
-    host_permissions: ['https://api.fastmail.com/*'],
+    permissions: ['storage', 'activeTab'],
+    host_permissions: ['https://api.fastmail.com/*', 'http://127.0.0.1/*'],
   },
 });
