@@ -25,6 +25,7 @@ export const toAlias = (m: MaskedEmail): Alias => ({
   description: m.description ?? '',
   forDomain: m.forDomain ?? '',
   enabled: m.state === 'enabled' || m.state === 'pending',
+  deleted: m.state === 'deleted',
   createdAt: m.createdAt ? Date.parse(m.createdAt) : 0,
   lastActivityAt: m.lastMessageAt ? Date.parse(m.lastMessageAt) : undefined,
 });
@@ -79,8 +80,13 @@ export function createFastmailClient(token: string, onResponse?: (status: number
       return { ...m, state: 'disabled' };
     },
 
-    // Permanent: `destroy`, like masked-email-manager's permanentlyDeleteEmail. (state "deleted" is
-    // only a soft delete: mail bounces, but the address stays restorable in Fastmail.)
+    // Soft delete, like masked-email-manager's deleteEmail: mail bounces, the address stays listed.
+    async softDelete(m: MaskedEmail): Promise<MaskedEmail> {
+      await update(m.id, { state: 'deleted' });
+      return { ...m, state: 'deleted' };
+    },
+
+    // Permanent: `destroy`, like masked-email-manager's permanentlyDeleteEmail.
     async delete(m: MaskedEmail) {
       const { notDestroyed } = await call('MaskedEmail/set', { destroy: [m.id] });
       const why = notDestroyed?.[m.id];
@@ -89,7 +95,7 @@ export function createFastmailClient(token: string, onResponse?: (status: number
 
     async list(): Promise<MaskedEmail[]> {
       const { list } = await call('MaskedEmail/get', { ids: null });
-      return (list as MaskedEmail[]).filter((m) => m.state !== 'deleted');
+      return list;
     },
 
     async create({ description, forDomain, prefix }: CreateAliasInput): Promise<MaskedEmail> {

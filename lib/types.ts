@@ -4,6 +4,8 @@ export type Alias = {
   description: string;
   forDomain: string;
   enabled: boolean;
+  /** Soft-deleted: mail bounces, but the provider still lists it (Fastmail's "deleted" state). */
+  deleted?: boolean;
   /** Epoch ms; 0 when unknown (e.g. a cache written before this field existed). */
   createdAt: number;
   /** Epoch ms of the last received/forwarded email, if the provider reports it. */

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { summarizeRequests, type AliasCache, type Provider, type RefreshStatus, type RequestLog } from '@/lib/providers';
+import { liveCount, summarizeRequests, type AliasCache, type Provider, type RefreshStatus, type RequestLog } from '@/lib/providers';
 import { requestRefresh } from '@/lib/refresh';
 import type { Stat } from '@/lib/types';
 import { Header } from './Header';
@@ -44,7 +44,7 @@ export function ProviderSettings({
     // Cached count first, then the provider's own stats if it has an endpoint for them.
     provider.aliases
       .getValue()
-      .then((c) => setStats((prev) => (prev.length ? prev : [{ label: 'Aliases', period: 'Cached', value: c.raw.length }])));
+      .then((c) => setStats((prev) => (prev.length ? prev : [{ label: 'Aliases', period: 'Cached', value: liveCount(provider, c) }])));
     provider.createClient!(savedToken).stats?.().then(setStats, () => {});
   }, [provider, savedToken]);
   const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);

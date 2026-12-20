@@ -15,6 +15,8 @@ export type AliasClient<Raw> = {
   create(input: CreateAliasInput): Promise<Raw>;
   /** Stops delivery; returns the alias as it now is. */
   disable(alias: Raw): Promise<Raw>;
+  /** Soft delete, for providers that keep deleted aliases around (Fastmail); returns the alias as it now is. */
+  softDelete?(alias: Raw): Promise<Raw>;
   /** Removes the alias for good (as far as the provider allows). */
   delete(alias: Raw): Promise<void>;
   /** Domains create() can use. Providers without a choice leave this out. */
@@ -121,3 +123,6 @@ export const PROVIDERS: Provider[] = [
 ];
 
 export const cachedAliases = (provider: Provider, cache: AliasCache) => cache.raw.map((r) => provider.toAlias!(r));
+
+/** Live aliases (soft-deleted ones excluded), for counts. */
+export const liveCount = (provider: Provider, cache: AliasCache) => cachedAliases(provider, cache).filter((a) => !a.deleted).length;

@@ -583,3 +583,16 @@ button.danger-solid {
 button.danger-solid:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 85%, black);
 }
+
+.alias-row .alias-email {
+  text-decoration-thickness: 1px;
+}
+
+.badge-deleted {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.row-action.is-danger {
+  color: var(--danger);
+}

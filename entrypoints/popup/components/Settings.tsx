@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PROVIDERS, type Provider } from '@/lib/providers';
+import { liveCount, PROVIDERS, type Provider } from '@/lib/providers';
 import type { Connected } from '../types';
 import { Header } from './Header';
 import { SettingsIcon } from './icons';
@@ -30,7 +30,7 @@ export function Settings({
           () => {},
         );
       } else {
-        provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: c.raw.length })));
+        provider.aliases.getValue().then((c) => setCounts((prev) => ({ ...prev, [provider.id]: liveCount(provider, c) })));
       }
     }
   }, [connected]);

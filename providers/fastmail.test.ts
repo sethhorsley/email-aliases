@@ -41,12 +41,13 @@ test('create sends MaskedEmail/set and returns the raw masked email', async () =
   ]);
 });
 
-test('list hides deleted aliases', async () => {
+test('list keeps soft-deleted aliases, marked deleted', async () => {
   mockFetch(['MaskedEmail/get', { list: [
     { id: 'a', email: 'a@x', state: 'enabled', forDomain: null, description: null },
     { id: 'b', email: 'b@x', state: 'deleted', forDomain: null, description: null },
   ] }, '0']);
-  expect((await createFastmailClient('t').list()).map((a) => a.id)).toEqual(['a']);
+  const list = await createFastmailClient('t').list();
+  expect(list.map((m) => [m.id, toAlias(m).deleted])).toEqual([['a', false], ['b', true]]);
 });
 
 test('surfaces JMAP method errors', async () => {
@@ -57,7 +58,7 @@ test('surfaces JMAP method errors', async () => {
 test('toAlias normalizes a masked email', () => {
   expect(
     toAlias({ id: 'm1', email: 'a@x', state: 'pending', forDomain: null, description: null, createdAt: '2026-01-02T03:04:05Z', url: null }),
-  ).toEqual({ id: 'm1', email: 'a@x', description: '', forDomain: '', enabled: true, createdAt: Date.parse('2026-01-02T03:04:05Z') });
+  ).toEqual({ id: 'm1', email: 'a@x', description: '', forDomain: '', enabled: true, deleted: false, createdAt: Date.parse('2026-01-02T03:04:05Z') });
 });
 
 test('create turns a host-style prefix into a valid emailPrefix', async () => {
@@ -73,14 +74,16 @@ const setArgs = (fetchMock: ReturnType<typeof mockFetch>) =>
     .filter(([url]) => !url.endsWith('/session'))
     .map(([, init]) => JSON.parse(init.body as string).methodCalls[0][1]);
 
-test('disable sets the state; delete destroys permanently', async () => {
+test('disable and softDelete set the state; delete destroys permanently', async () => {
   const fetchMock = mockFetch(['MaskedEmail/set', { updated: { m1: null }, destroyed: ['m1'] }, '0']);
   const client = createFastmailClient('t');
 
   expect((await client.disable(m)).state).toBe('disabled');
+  expect((await client.softDelete(m)).state).toBe('deleted');
   await client.delete(m);
-  const [disable, destroy] = setArgs(fetchMock);
+  const [disable, soft, destroy] = setArgs(fetchMock);
   expect(disable.update).toEqual({ m1: { state: 'disabled' } });
+  expect(soft.update).toEqual({ m1: { state: 'deleted' } });
   expect(destroy.destroy).toEqual(['m1']);
 });
 

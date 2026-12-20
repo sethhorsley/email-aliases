@@ -8,10 +8,18 @@ async function cachedRaw(provider: Provider, id: string) {
   return raw;
 }
 
-export async function disableAlias(provider: Provider, token: string, id: string) {
-  const updated = await provider.createClient!(token).disable(await cachedRaw(provider, id));
+async function replaceCached(provider: Provider, id: string, updated: unknown) {
   const cache = await provider.aliases.getValue();
   await provider.aliases.setValue({ ...cache, raw: cache.raw.map((r) => (provider.toAlias!(r).id === id ? updated : r)) });
+}
+
+export async function disableAlias(provider: Provider, token: string, id: string) {
+  await replaceCached(provider, id, await provider.createClient!(token).disable(await cachedRaw(provider, id)));
+}
+
+export async function softDeleteAlias(provider: Provider, token: string, id: string) {
+  const client = provider.createClient!(token);
+  await replaceCached(provider, id, await client.softDelete!(await cachedRaw(provider, id)));
 }
 
 export async function deleteAlias(provider: Provider, token: string, id: string) {
