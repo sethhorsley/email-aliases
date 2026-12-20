@@ -8,7 +8,7 @@ import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
 import { AliasDetail } from './AliasDetail';
 import { Header } from './Header';
-import { ChevronIcon, CopyIcon, SearchIcon, SettingsIcon } from './icons';
+import { EditIcon, SearchIcon, SettingsIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -122,11 +122,14 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
         {q && shown.length === 0 && <li className="empty">No aliases match “{query}”.</li>}
         {shown.map((a) => (
           <li key={keyOf(a)} className={a.enabled ? 'alias-row' : 'alias-row is-disabled'}>
-            <button className="alias" onClick={() => setOpenKey(keyOf(a))} title={`Open ${a.email}`}>
+            {/* Left: copy. Right: badges/date, which turn into an edit button on hover. */}
+            <button className="alias" onClick={() => copy(a.email)} aria-label={`Copy ${a.email}`} title="Click to copy">
               <span className="alias-main">
                 <span className="alias-email truncate">{a.email}</span>
                 <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
               </span>
+            </button>
+            <button className="alias-open" onClick={() => setOpenKey(keyOf(a))} aria-label={`Edit ${a.email}`} title="Edit">
               <span className="alias-side">
                 {a.deleted ? (
                   <span className="badge badge-deleted">Deleted</span>
@@ -140,12 +143,10 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
                   </time>
                 )}
               </span>
-              <span className="copy-hint">
-                <ChevronIcon />
+              <span className="edit-hint">
+                <EditIcon />
+                Edit
               </span>
-            </button>
-            <button className="icon-btn row-action" onClick={() => copy(a.email)} aria-label={`Copy ${a.email}`} title="Copy">
-              <CopyIcon />
             </button>
           </li>
         ))}

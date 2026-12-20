@@ -421,23 +421,65 @@ label {
   --badge: var(--forwardemail);
 }
 
-/* Copy icon replaces the date column on hover. */
-.copy-hint {
+/* The right column turns into an edit button on hover. */
+.alias-open {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  height: auto;
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+}
+
+.alias-open:hover:not(:disabled) {
+  background: transparent;
+}
+
+.edit-hint {
   position: absolute;
-  right: 8px;
+  inset: 6px 4px;
   display: none;
-  padding: 6px;
-  color: var(--accent);
-  background: var(--surface);
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--accent-text);
+  background: var(--accent);
   border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.alias:hover .copy-hint {
-  display: grid;
+.edit-hint svg {
+  width: 14px;
+  height: 14px;
 }
 
-.alias:hover .alias-side {
+.alias-open:hover .edit-hint,
+.alias-open:focus-visible .edit-hint {
+  display: flex;
+}
+
+.alias-open:hover .alias-side,
+.alias-open:focus-visible .alias-side {
   visibility: hidden;
+}
+
+.alias-row {
+  border-radius: var(--radius);
+}
+
+.alias-row:hover {
+  background: var(--surface);
+}
+
+.alias:hover:not(:disabled) {
+  background: transparent;
+}
+
+.alias:active .alias-email {
+  color: var(--accent);
 }
 
 .toast {
