@@ -27,7 +27,7 @@ export const toAlias = (m: MaskedEmail): Alias => ({
   createdAt: m.createdAt ? Date.parse(m.createdAt) : 0,
 });
 
-export function createFastmailClient(token: string) {
+export function createFastmailClient(token: string, onResponse?: (status: number) => void) {
   let session: Session | undefined;
 
   async function request(url: string, init: RequestInit = {}) {
@@ -35,6 +35,7 @@ export function createFastmailClient(token: string) {
       ...init,
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     });
+    onResponse?.(res.status);
     if (!res.ok) throw new Error(`Fastmail ${res.status}: ${await res.text()}`);
     return res.json();
   }

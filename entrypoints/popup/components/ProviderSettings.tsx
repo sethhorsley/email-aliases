@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { AliasCache, Provider, RefreshStatus } from '@/lib/providers';
+import { summarizeRequests, type AliasCache, type Provider, type RefreshStatus, type RequestLog } from '@/lib/providers';
 import { requestRefresh } from '@/lib/refresh';
 import type { Stat } from '@/lib/types';
 import { Header } from './Header';
@@ -21,11 +21,17 @@ export function ProviderSettings({
   const [stats, setStats] = useState<Stat[]>([]);
   const [cache, setCache] = useState<AliasCache | null>(null);
   const [status, setStatus] = useState<RefreshStatus>({ state: 'idle' });
+  const [requestLog, setRequestLog] = useState<RequestLog>([]);
 
   useEffect(() => {
     provider.aliases.getValue().then(setCache);
     provider.refreshStatus.getValue().then(setStatus);
-    const unwatch = [provider.aliases.watch(setCache), provider.refreshStatus.watch(setStatus)];
+    provider.requests.getValue().then(setRequestLog);
+    const unwatch = [
+      provider.aliases.watch(setCache),
+      provider.refreshStatus.watch(setStatus),
+      provider.requests.watch(setRequestLog),
+    ];
     return () => unwatch.forEach((u) => u());
   }, [provider]);
 
@@ -66,9 +72,12 @@ export function ProviderSettings({
   async function remove() {
     if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
     await provider.aliases.removeValue();
+    await provider.requests.removeValue();
     await provider.token.setValue(null);
     onRemoved();
   }
+
+  const usage = summarizeRequests(requestLog);
 
   return (
     <main>
@@ -136,6 +145,16 @@ export function ProviderSettings({
               Last refresh failed at {new Date(status.at).toLocaleTimeString()}: {status.error}
             </p>
           )}
+        </section>
+      )}
+      {savedToken && (
+        <section>
+          <h2>API requests</h2>
+          <p className="muted">
+            {usage.lastMinute} in the last minute · {usage.lastHour} in the last hour · {usage.lastDay} in the last 24
+            hours
+            {usage.rateLimitedLastDay > 0 && ` (${usage.rateLimitedLastDay} rate-limited)`}
+          </p>
         </section>
       )}
       {savedToken && (

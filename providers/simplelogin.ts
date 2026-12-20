@@ -31,7 +31,7 @@ const hostnameOf = (forDomain?: string) => {
   }
 };
 
-export function createSimpleLoginClient(token: string) {
+export function createSimpleLoginClient(token: string, onResponse?: (status: number) => void) {
   // Rate limits (per user): /api/v2/aliases is 50/minute, with a fixed page size of 20.
   async function request(
     path: string,
@@ -43,6 +43,7 @@ export function createSimpleLoginClient(token: string) {
       ...init,
       headers: { Authentication: token, 'Content-Type': 'application/json' },
     });
+    onResponse?.(res.status);
     if (res.status === 429 && retries > 0) {
       // Chrome stops a service worker after ~30s without extension API calls, which would kill a
       // full refresh (1000+ aliases is 50+ pages, past the per-minute limit) mid-wait. Any API call

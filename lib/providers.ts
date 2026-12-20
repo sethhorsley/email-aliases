@@ -33,6 +33,31 @@ export type RefreshStatus =
 const refreshStatus = (id: string) =>
   storage.defineItem<RefreshStatus>(`session:${id}_refresh_status`, { fallback: { state: 'idle' } });
 
+// Every provider request in the last day, for the per-provider usage summary.
+export type RequestLog = { at: number; status: number }[];
+const DAY = 86_400_000;
+const requestLog = (id: string) => storage.defineItem<RequestLog>(`local:${id}_request_log`, { fallback: [] });
+
+// ponytail: serialized per context only; a popup and the background writing in the same instant
+// can drop an entry. Fine for a usage summary.
+let logWrites = Promise.resolve();
+function logRequest(log: ReturnType<typeof requestLog>, status: number) {
+  const at = Date.now();
+  logWrites = logWrites
+    .then(async () => log.setValue([...(await log.getValue()).filter((e) => at - e.at < DAY), { at, status }]))
+    .catch(() => {});
+}
+
+export function summarizeRequests(log: RequestLog, now = Date.now()) {
+  const within = (ms: number) => log.filter((e) => now - e.at < ms);
+  return {
+    lastMinute: within(60_000).length,
+    lastHour: within(3_600_000).length,
+    lastDay: within(DAY).length,
+    rateLimitedLastDay: within(DAY).filter((e) => e.status === 429).length,
+  };
+}
+
 type ProviderDef<Raw> = {
   id: string;
   name: string;
@@ -41,16 +66,22 @@ type ProviderDef<Raw> = {
   /** Skip background refreshes within this long of the last one. */
   minRefreshMs: number;
   /** Undefined until the provider is implemented. */
-  createClient?: (token: string) => AliasClient<Raw>;
+  createClient?: (token: string, onResponse?: (status: number) => void) => AliasClient<Raw>;
   toAlias?: (raw: Raw) => Alias;
 };
 
-const provider = <Raw>(def: ProviderDef<Raw>) => ({
-  ...(def as ProviderDef<any>),
-  token: apiToken(`${def.id}_api_token`),
-  aliases: aliasCache(def.id),
-  refreshStatus: refreshStatus(def.id),
-});
+const provider = <Raw>(def: ProviderDef<Raw>) => {
+  const requests = requestLog(def.id);
+  return {
+    ...(def as ProviderDef<any>),
+    // Every client logs its requests, whoever creates it.
+    createClient: def.createClient && ((token: string) => def.createClient!(token, (status) => logRequest(requests, status))),
+    token: apiToken(`${def.id}_api_token`),
+    aliases: aliasCache(def.id),
+    refreshStatus: refreshStatus(def.id),
+    requests,
+  };
+};
 
 export type Provider = ReturnType<typeof provider>;
 
