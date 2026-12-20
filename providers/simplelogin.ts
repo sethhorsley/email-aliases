@@ -1,0 +1,72 @@
+import type { Alias, CreateAliasInput } from './types';
+
+// API docs: https://github.com/simple-login/app/blob/master/docs/api.md
+export const SIMPLELOGIN_API = 'https://app.simplelogin.io';
+
+type SimpleLoginAlias = { id: number; email: string; enabled: boolean; note: string | null };
+
+const toAlias = (a: SimpleLoginAlias): Alias => ({
+  id: String(a.id),
+  email: a.email,
+  description: a.note ?? '',
+  forDomain: '',
+  enabled: a.enabled,
+});
+
+// SimpleLogin wants a bare hostname; the popup passes an origin.
+const hostnameOf = (forDomain?: string) => {
+  try {
+    return forDomain ? new URL(forDomain).hostname : '';
+  } catch {
+    return forDomain ?? '';
+  }
+};
+
+export function createSimpleLoginClient(token: string) {
+  async function request(path: string, init: RequestInit = {}) {
+    const res = await fetch(`${SIMPLELOGIN_API}${path}`, {
+      ...init,
+      headers: { Authentication: token, 'Content-Type': 'application/json' },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`SimpleLogin ${res.status}: ${body.error ?? res.statusText}`);
+    return body;
+  }
+
+  return {
+    async list(): Promise<Alias[]> {
+      const all: SimpleLoginAlias[] = [];
+      // ponytail: sequential 20-per-page fetch; the popup cache hides the latency.
+      for (let page = 0; ; page++) {
+        const { aliases } = await request(`/api/v2/aliases?page_id=${page}`);
+        all.push(...aliases);
+        if (aliases.length < 20) return all.map(toAlias);
+      }
+    },
+
+    async create({ description, forDomain, prefix }: CreateAliasInput): Promise<Alias> {
+      const query = `?${new URLSearchParams({ hostname: hostnameOf(forDomain) })}`;
+      const note = description || undefined;
+      if (!prefix) {
+        return toAlias(await request(`/api/alias/random/new${query}`, { method: 'POST', body: JSON.stringify({ note }) }));
+      }
+
+      // Custom prefix: needs a signed suffix and the mailbox(es) that receive the mail.
+      const [options, { mailboxes }] = await Promise.all([
+        request(`/api/v5/alias/options${query}`),
+        request('/api/v2/mailboxes'),
+      ]);
+      if (!options.can_create) throw new Error('SimpleLogin: alias limit reached');
+      const suffix = options.suffixes[0];
+      const mailbox = mailboxes.find((m: { default: boolean }) => m.default) ?? mailboxes[0];
+      if (!suffix || !mailbox) throw new Error('SimpleLogin: no suffix or mailbox available');
+
+      return toAlias(
+        await request(`/api/v3/alias/custom/new${query}`, {
+          method: 'POST',
+          body: JSON.stringify({ alias_prefix: prefix, signed_suffix: suffix.signed_suffix, mailbox_ids: [mailbox.id], note }),
+        }),
+      );
+    },
+  };
+}

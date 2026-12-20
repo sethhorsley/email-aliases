@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { createFastmailClient } from './fastmail';
+import { createSimpleLoginClient } from './simplelogin';
 import type { Alias, CreateAliasInput } from './types';
 
 export type AliasClient = {
@@ -30,7 +31,7 @@ export const PROVIDERS = [
     tokenHelp: 'Create one in SimpleLogin under API Keys.',
     token: apiToken('simplelogin_api_token'),
     aliases: aliasCache('simplelogin'),
-    createClient: undefined,
+    createClient: createSimpleLoginClient,
   },
   {
     id: 'forwardemail',

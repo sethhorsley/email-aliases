@@ -1,0 +1,48 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { createSimpleLoginClient } from './simplelogin';
+
+type Route = (url: URL, init?: RequestInit) => unknown;
+
+function mockFetch(route: Route) {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => Response.json(route(new URL(url), init), { status: 200 }));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+const alias = (id: number) => ({ id, email: `a${id}@sl.co`, enabled: true, note: null });
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('list follows pages until a short page', async () => {
+  const fetchMock = mockFetch((url) => {
+    const page = Number(url.searchParams.get('page_id'));
+    return { aliases: page === 0 ? Array.from({ length: 20 }, (_, i) => alias(i)) : [alias(20)] };
+  });
+  const list = await createSimpleLoginClient('key').list();
+
+  expect(list).toHaveLength(21);
+  expect(list[20]).toEqual({ id: '20', email: 'a20@sl.co', description: '', forDomain: '', enabled: true });
+  expect((fetchMock.mock.calls[0]![1]!.headers as Record<string, string>).Authentication).toBe('key');
+});
+
+test('create without prefix makes a random alias with note and hostname', async () => {
+  const fetchMock = mockFetch(() => ({ id: 7, email: 'x@sl.co', enabled: true, note: 'Shop' }));
+  const created = await createSimpleLoginClient('key').create({ description: 'Shop', forDomain: 'https://shop.com' });
+
+  expect(created.email).toBe('x@sl.co');
+  const [url, init] = fetchMock.mock.calls[0]!;
+  expect(url).toBe('https://app.simplelogin.io/api/alias/random/new?hostname=shop.com');
+  expect(JSON.parse(init!.body as string)).toEqual({ note: 'Shop' });
+});
+
+test('create with prefix uses signed suffix and default mailbox', async () => {
+  const fetchMock = mockFetch((url) => {
+    if (url.pathname === '/api/v5/alias/options') return { can_create: true, suffixes: [{ signed_suffix: '.x@sl.co.SIG' }] };
+    if (url.pathname === '/api/v2/mailboxes') return { mailboxes: [{ id: 1, default: false }, { id: 2, default: true }] };
+    return { id: 9, email: 'shop.x@sl.co', enabled: true, note: null };
+  });
+  await createSimpleLoginClient('key').create({ prefix: 'shop', forDomain: 'https://shop.com' });
+
+  const [, init] = fetchMock.mock.calls.find(([u]) => String(u).includes('/custom/new'))!;
+  expect(JSON.parse(init!.body as string)).toEqual({ alias_prefix: 'shop', signed_suffix: '.x@sl.co.SIG', mailbox_ids: [2] });
+});
