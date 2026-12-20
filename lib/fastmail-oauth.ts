@@ -28,10 +28,9 @@ export async function pkceChallenge(verifier: string) {
   return base64url(new Uint8Array(digest));
 }
 
-// Client ID Metadata Document (source: oauth/fastmail-client.json, hosted in a gist). Fastmail
-// fetches it instead of us calling /oauth/register, which is rate-limited per IP.
-const CLIENT_ID =
-  'https://gist.githubusercontent.com/sethhorsley/0c3cb48e26ec1cc670478321063d44c5/raw/fastmail-client.json';
+// Client ID Metadata Document served by oauth/worker.js. Fastmail fetches it instead of us
+// calling /oauth/register, which is rate-limited per IP.
+const CLIENT_ID = 'https://email-aliases-oauth.isethi.workers.dev/fastmail-client.json';
 
 async function tokenRequest(params: Record<string, string>): Promise<FastmailAuth & { kind: 'oauth' }> {
   const res = await fetch(`${FASTMAIL_API}/oauth/refresh`, {
