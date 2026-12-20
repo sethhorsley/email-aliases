@@ -1,44 +1,122 @@
 :root {
-  font-family: system-ui, sans-serif;
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-hover: #eef0f4;
+  --border: #e3e6eb;
+  --text: #15171a;
+  --muted: #6b7280;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --radius: 8px;
+  --fastmail: #0067b9;
+  --simplelogin: #be185d;
+  --forwardemail: #15803d;
+
   color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111214;
+    --surface: #1b1d21;
+    --surface-hover: #24272c;
+    --border: #2c3036;
+    --text: #e8eaed;
+    --muted: #9aa0a8;
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --accent-text: #111214;
+    --danger: #f87171;
+    --danger-bg: #2a1515;
+    --fastmail: #60a5fa;
+    --simplelogin: #f472b6;
+    --forwardemail: #4ade80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* On body, not :root: Chrome's extension-page stylesheet sets body { font-size: 75% }. */
 body {
   margin: 0;
-  width: 360px;
-  padding: 12px;
+  width: 380px;
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-h1 {
-  font-size: 1.1rem;
+/* ---------- layout */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+
+/* Fixed height so the list scrolls inside the popup instead of the popup growing or clipping. */
+.page.home {
+  height: 560px;
+  padding-bottom: 0;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -14px;
+  padding: 12px 14px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+section {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+section p {
   margin: 0 0 8px;
 }
 
-form,
-label {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 10px;
+p {
+  margin: 0;
 }
 
-input,
-button {
-  font: inherit;
-  padding: 4px 6px;
+a {
+  color: var(--accent);
 }
 
-ul {
-  list-style: none;
-  padding: 0;
-  max-height: 240px;
-  overflow-y: auto;
-}
-
-li {
-  display: grid;
-  /* minmax(0, …) lets long unbroken text (URLs in descriptions) shrink instead of overflowing. */
-  grid-template-columns: minmax(0, 1fr);
-  margin-bottom: 6px;
+.muted,
+small {
+  color: var(--muted);
 }
 
 .truncate {
@@ -47,99 +125,374 @@ li {
   text-overflow: ellipsis;
 }
 
-button.link {
-  all: unset;
-  cursor: pointer;
-  font-family: ui-monospace, monospace;
-}
-
-button.link:hover {
-  text-decoration: underline;
-}
-
-.stack {
-  display: grid;
-  gap: 6px;
-}
-
-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-header h1 {
-  flex: 1;
-  margin: 0;
-}
-
-h2 {
-  font-size: 0.95rem;
-  margin: 8px 0 4px;
-}
-
-button.icon {
-  border: none;
-  background: none;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
 .row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .row > span {
   flex: 1;
 }
 
-.muted {
-  opacity: 0.6;
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- controls */
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  height: 34px;
+  padding: 0 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  min-width: 0;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+select {
+  cursor: pointer;
+}
+
+button {
+  height: 34px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 button.danger {
-  color: #c62828;
-  margin-top: 12px;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: transparent;
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+form,
+label {
+  display: grid;
+  gap: 6px;
+}
+
+label {
+  font-weight: 500;
+}
+
+.alert {
+  padding: 8px 10px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- create form */
+
+.create {
+  gap: 8px;
+}
+
+/* prefix @ domain, styled as one field */
+.address-field {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.address-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.address-field input,
+.address-field select {
+  height: 100%;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.address-field input {
+  flex: 1;
+}
+
+.address-field select {
+  flex: 0 0 55%;
+  width: 55%;
+  padding-left: 2px;
+  color: var(--muted);
+}
+
+.address-field .at {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---------- toolbar */
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-weight: normal;
+}
+
+.search-field svg {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-field input {
+  width: 100%;
+  padding-left: 32px;
+}
+
+.sort {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+/* ---------- alias list */
+
+.alias-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -14px;
+  padding: 0 8px 12px;
+  list-style: none;
+}
+
+.alias-list .empty {
+  padding: 24px 6px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.alias {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 8px 6px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  font-weight: normal;
+}
+
+.alias:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.alias-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.alias-email {
+  font-weight: 550;
+}
+
+.alias-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.alias-side {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--badge, var(--muted));
+  background: color-mix(in srgb, var(--badge, var(--muted)) 14%, transparent);
+}
+
+.badge-fastmail {
+  --badge: var(--fastmail);
+}
+
+.badge-simplelogin {
+  --badge: var(--simplelogin);
+}
+
+.badge-forwardemail {
+  --badge: var(--forwardemail);
+}
+
+/* Copy icon replaces the date column on hover. */
+.copy-hint {
+  position: absolute;
+  right: 8px;
+  display: none;
+  padding: 6px;
+  color: var(--accent);
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.alias:hover .copy-hint {
+  display: grid;
+}
+
+.alias:hover .alias-side {
+  visibility: hidden;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: 340px;
+  padding: 8px 14px;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: 999px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+
+/* ---------- settings */
+
+.settings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.settings-list li {
+  padding: 6px 6px 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-list li:last-child {
+  border-bottom: none;
 }
 
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin: 0 0 12px;
+  margin: 0;
+}
+
+.stats > div {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .stats dt {
-  font-size: 0.8rem;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .stats dd {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.search {
-  margin-top: 10px;
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-}
-
-.search select {
-  max-width: 45%;
-}
-
-.create .row > input {
-  flex: 1;
-  min-width: 0;
-}
-
-.create select {
-  max-width: 45%;
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 650;
 }

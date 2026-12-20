@@ -81,7 +81,7 @@ export function ProviderSettings({
   const usage = summarizeRequests(requestLog);
 
   return (
-    <main>
+    <main className="page">
       <Header title={savedToken ? `${provider.name} settings` : `Add ${provider.name}`} onBack={onBack} />
       {stats.length > 0 && (
         <dl className="stats">
@@ -121,10 +121,14 @@ export function ProviderSettings({
           <button type="button" onClick={checkToken} disabled={checking || !token.trim()}>
             {checking ? 'Checking…' : 'Check key'}
           </button>
-          <button>Save</button>
+          <button className="primary">Save</button>
         </div>
       </form>
-      {check && <p role={check.ok ? 'status' : 'alert'}>{check.message}</p>}
+      {check && (
+        <p role={check.ok ? 'status' : 'alert'} className={check.ok ? 'muted' : 'alert'}>
+          {check.message}
+        </p>
+      )}
       {savedToken && cache && (
         <section>
           <h2>Cache</h2>
@@ -142,7 +146,7 @@ export function ProviderSettings({
             </p>
           )}
           {status.state === 'error' && (
-            <p role="alert">
+            <p role="alert" className="alert">
               Last refresh failed at {new Date(status.at).toLocaleTimeString()}: {status.error}
             </p>
           )}

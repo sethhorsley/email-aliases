@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { cachedAliases, type Provider } from '@/lib/providers';
+import type { Provider } from '@/lib/providers';
 import type { AliasDomain } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 
@@ -14,31 +14,33 @@ async function activeTabOrigin() {
 const hostOf = (origin: string) => (origin ? new URL(origin).hostname.replace(/^www\./, '') : '');
 
 /** The provider's own list, or for providers that pick the domain themselves (Fastmail), one entry
- * showing the domain their newest alias uses. */
+ * whose domain is filled in at render time from their newest alias. */
 async function domainsFor({ provider, token }: Connected): Promise<DomainOption[]> {
   const client = provider.createClient!(token);
-  const domains: AliasDomain[] = client.domains
-    ? await client.domains()
-    : [
-        {
-          value: '',
-          domain:
-            cachedAliases(provider, await provider.aliases.getValue())
-              .sort((a, b) => b.createdAt - a.createdAt)[0]
-              ?.email.split('@')[1] ?? provider.name,
-          hint: 'random characters added',
-        },
-      ];
+  const domains: AliasDomain[] = client.domains ? await client.domains() : [{ value: '', domain: '', hint: '+random' }];
   return domains.map((d) => ({ ...d, key: `${provider.id}:${d.value}`, provider, token }));
 }
 
 export function CreateAlias({
   connected,
+  aliases,
   onCreated,
 }: {
   connected: Connected[];
+  /** Current alias list, used to show the domain for providers that choose it themselves. */
+  aliases: ProviderAlias[];
   onCreated: (alias: ProviderAlias) => void;
 }) {
+  const domainLabel = (o: DomainOption) => {
+    const domain =
+      o.domain ||
+      aliases
+        .filter((a) => a.provider === o.provider)
+        .reduce<ProviderAlias | undefined>((newest, a) => (!newest || a.createdAt > newest.createdAt ? a : newest), undefined)
+        ?.email.split('@')[1] ||
+      o.provider.name;
+    return o.hint ? `${domain} (${o.hint})` : domain;
+  };
   const [options, setOptions] = useState<DomainOption[]>([]);
   const [selected, setSelected] = useState('');
   const [prefix, setPrefix] = useState('');
@@ -87,7 +89,7 @@ export function CreateAlias({
 
   return (
     <form onSubmit={create} className="create">
-      <div className="row">
+      <div className="address-field">
         <input
           value={prefix}
           onChange={(e) => setPrefix(e.target.value.toLowerCase())}
@@ -97,9 +99,9 @@ export function CreateAlias({
           // A chosen domain needs a prefix; without one, SimpleLogin makes a random alias elsewhere.
           required={!!option?.value}
         />
-        <span>@</span>
-        <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Domain">
-          {options.length === 0 && <option value="">Loading domains…</option>}
+        <span className="at">@</span>
+        <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Domain" title={option && domainLabel(option)}>
+          {options.length === 0 && <option value="">Loading…</option>}
           {connected.map(({ provider }) => {
             const own = options.filter((o) => o.provider === provider);
             return (
@@ -107,8 +109,7 @@ export function CreateAlias({
                 <optgroup key={provider.id} label={provider.name}>
                   {own.map((o) => (
                     <option key={o.key} value={o.key}>
-                      {o.domain}
-                      {o.hint && ` (${o.hint})`}
+                      {domainLabel(o)}
                     </option>
                   ))}
                 </optgroup>
@@ -116,9 +117,15 @@ export function CreateAlias({
             );
           })}
         </select>
-        <button disabled={busy || !selected}>{busy ? '…' : 'Create'}</button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      <button className="primary" disabled={busy || !selected}>
+        {busy ? 'Creating…' : 'Create alias'}
+      </button>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

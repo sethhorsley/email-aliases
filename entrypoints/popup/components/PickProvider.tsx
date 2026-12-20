@@ -12,7 +12,7 @@ export function PickProvider({
 }) {
   const options = PROVIDERS.filter((p) => !exclude.includes(p));
   return (
-    <main>
+    <main className="page">
       <Header title="Add a provider" onBack={onBack} />
       <p>Which provider do you want to add?</p>
       <div className="stack">

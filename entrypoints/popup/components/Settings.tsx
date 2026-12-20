@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PROVIDERS, type Provider } from '@/lib/providers';
 import type { Connected } from '../types';
 import { Header } from './Header';
+import { SettingsIcon } from './icons';
 
 export function Settings({
   connected,
@@ -35,10 +36,10 @@ export function Settings({
   }, [connected]);
 
   return (
-    <main>
+    <main className="page">
       <Header title="Settings" onBack={onBack} />
       <h2>Providers</h2>
-      <ul>
+      <ul className="settings-list">
         {connected.map(({ provider }) => (
           <li key={provider.id} className="row">
             <span>
@@ -47,8 +48,8 @@ export function Settings({
                 <small className="muted"> · {counts[provider.id]!.toLocaleString()} aliases</small>
               )}
             </span>
-            <button className="icon" onClick={() => onEdit(provider)} aria-label={`${provider.name} settings`} title="Settings">
-              ⚙
+            <button className="icon-btn" onClick={() => onEdit(provider)} aria-label={`${provider.name} settings`} title="Settings">
+              <SettingsIcon />
             </button>
           </li>
         ))}

@@ -7,6 +7,7 @@ import type { Alias } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
 import { Header } from './Header';
+import { CopyIcon, SearchIcon, SettingsIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -57,33 +58,44 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
     setStatus(`Copied ${email}`);
   }
 
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(''), 2000);
+    return () => clearTimeout(timer);
+  }, [status]);
+
   return (
-    <main>
+    <main className="page home">
       <Header
         title="Email Aliases"
         right={
-          <button className="icon" onClick={onSettings} aria-label="Settings">
-            ⚙
-          </button>
+          <>
+            {refreshing && <span className="spinner" role="status" aria-label="Refreshing" title="Refreshing…" />}
+            <button className="icon-btn" onClick={onSettings} aria-label="Settings" title="Settings">
+              <SettingsIcon />
+            </button>
+          </>
         }
       />
-      <CreateAlias connected={connected} onCreated={(alias) => copy(alias.email)} />
-      {status && <p role="status">{status}</p>}
-      {refreshing && <small className="muted">Refreshing…</small>}
+      <CreateAlias connected={connected} aliases={aliases} onCreated={(alias) => copy(alias.email)} />
       {errors.map((e) => (
-        <p role="alert" key={e}>
+        <p className="alert" role="alert" key={e}>
           {e}
         </p>
       ))}
-      <div className="row search">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${aliases.length.toLocaleString()} aliases`}
-          aria-label="Search aliases"
-        />
+      <div className="toolbar">
+        <label className="search-field">
+          <SearchIcon />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`Search ${aliases.length.toLocaleString()} aliases`}
+            aria-label="Search aliases"
+          />
+        </label>
         <select
+          className="sort"
           value={sort}
           onChange={(e) => {
             const key = e.target.value as SortKey;
@@ -99,28 +111,35 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           ))}
         </select>
       </div>
-      {q && shown.length === 0 && <p className="muted">No aliases match “{query}”.</p>}
-      <ul>
-        {shown.map((a) => {
-          const details = [
-            a.description || a.forDomain,
-            connected.length > 1 && a.provider.name,
-            a.createdAt > 0 && new Date(a.createdAt).toLocaleDateString(),
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          return (
-            <li key={`${a.provider.id}:${a.id}`}>
-              <button className="link truncate" onClick={() => copy(a.email)} title={`Copy ${a.email}`}>
-                {a.email}
-              </button>
-              <small className="truncate" title={details}>
-                {details}
-              </small>
-            </li>
-          );
-        })}
+      <ul className="alias-list">
+        {q && shown.length === 0 && <li className="empty">No aliases match “{query}”.</li>}
+        {shown.map((a) => (
+          <li key={`${a.provider.id}:${a.id}`}>
+            <button className="alias" onClick={() => copy(a.email)} title={`Copy ${a.email}`}>
+              <span className="alias-main">
+                <span className="alias-email truncate">{a.email}</span>
+                <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
+              </span>
+              <span className="alias-side">
+                {connected.length > 1 && <span className={`badge badge-${a.provider.id}`}>{a.provider.name}</span>}
+                {a.createdAt > 0 && (
+                  <time dateTime={new Date(a.createdAt).toISOString()}>
+                    {new Date(a.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                  </time>
+                )}
+              </span>
+              <span className="copy-hint">
+                <CopyIcon />
+              </span>
+            </button>
+          </li>
+        ))}
       </ul>
+      {status && (
+        <div className="toast" role="status">
+          {status}
+        </div>
+      )}
     </main>
   );
 }
