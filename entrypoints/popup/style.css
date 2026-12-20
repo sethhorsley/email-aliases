@@ -8,3 +8,43 @@ body {
   width: 360px;
   padding: 12px;
 }
+
+h1 {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+
+form,
+label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 4px 6px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+li {
+  display: grid;
+  margin-bottom: 6px;
+}
+
+button.link {
+  all: unset;
+  cursor: pointer;
+  font-family: ui-monospace, monospace;
+}
+
+button.link:hover {
+  text-decoration: underline;
+}
