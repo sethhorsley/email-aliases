@@ -113,3 +113,9 @@ button.danger {
   font-size: 1.2rem;
   font-weight: 600;
 }
+
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+}

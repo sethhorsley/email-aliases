@@ -12,6 +12,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const [refreshing, setRefreshing] = useState(false);
   const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState('');
+  const [query, setQuery] = useState('');
 
   // Show the cache and follow it; the background refresh writes fresh lists into it.
   useEffect(() => {
@@ -38,6 +39,12 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const aliases: ProviderAlias[] = connected
     .flatMap(({ provider }) => (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })))
     .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+
+  // ponytail: substring match over the cache; swap in fuzzy search if this feels too strict.
+  const q = query.trim().toLowerCase();
+  const shown = q
+    ? aliases.filter((a) => [a.email, a.description, a.forDomain].some((field) => field.toLowerCase().includes(q)))
+    : aliases;
 
   async function copy(email: string) {
     await navigator.clipboard.writeText(email);
@@ -75,8 +82,17 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           {e}
         </p>
       ))}
+      <input
+        type="search"
+        className="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={`Search ${aliases.length.toLocaleString()} aliases`}
+        aria-label="Search aliases"
+      />
+      {q && shown.length === 0 && <p className="muted">No aliases match “{query}”.</p>}
       <ul>
-        {aliases.map((a) => (
+        {shown.map((a) => (
           <li key={`${a.provider.id}:${a.id}`}>
             <button className="link" onClick={() => copy(a.email)} title="Copy">
               {a.email}
