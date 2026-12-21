@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Provider } from '@/lib/providers';
 import { maxPrefixLength, randomPrefix, siteName } from '@/lib/prefix';
-import { ShuffleIcon } from './icons';
+import { ResetIcon, ShuffleIcon } from './icons';
 import type { AliasDomain } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 
@@ -99,6 +99,7 @@ export function CreateAlias({
     }
   }
 
+  const site = origin ? siteName(new URL(origin).hostname).slice(0, maxLength) : '';
   const shownPrefix = option?.provider.normalizePrefix?.(prefix) ?? prefix;
 
   return (
@@ -114,6 +115,17 @@ export function CreateAlias({
           // A chosen domain needs a prefix; without one, SimpleLogin makes a random alias elsewhere.
           required={!!option?.value}
         />
+        {site && prefix !== site && (
+          <button
+            type="button"
+            className="icon-btn shuffle"
+            onClick={() => setPrefix(site)}
+            aria-label={`Use site name (${site})`}
+            title={`Use site name (${site})`}
+          >
+            <ResetIcon />
+          </button>
+        )}
         <button
           type="button"
           className="icon-btn shuffle"

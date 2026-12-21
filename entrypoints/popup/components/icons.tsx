@@ -18,3 +18,4 @@ export const TrashIcon = () => <Icon d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 
 export const EditIcon = () => <Icon d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />;
 export const ExternalIcon = () => <Icon d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />;
 export const ShuffleIcon = () => <Icon d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />;
+export const ResetIcon = () => <Icon d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />;
