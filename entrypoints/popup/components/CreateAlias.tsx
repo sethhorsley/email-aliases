@@ -3,6 +3,18 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Provider } from '@/lib/providers';
 import { maxPrefixLength, randomPrefix, siteName } from '@/lib/prefix';
 import { ResetIcon, ShuffleIcon } from './icons';
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxSeparator,
+} from '@/components/ui/combobox';
 import type { AliasDomain } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 
@@ -43,6 +55,7 @@ export function CreateAlias({
   const [options, setOptions] = useState<DomainOption[]>([]);
   const [selected, setSelected] = useState('');
   const [prefix, setPrefix] = useState('');
+  const [query, setQuery] = useState<string | null>(null);
   const [origin, setOrigin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -106,6 +119,9 @@ export function CreateAlias({
   }
 
   const site = origin ? siteName(new URL(origin).hostname).slice(0, maxLength) : '';
+  // One group per provider + group, in the provider's own order.
+  const groupOf = (o: DomainOption) => (o.group ? `${o.provider.name} · ${o.group}` : o.provider.name);
+  const groups = [...new Set(options.map(groupOf))].map((value) => ({ value, items: options.filter((o) => groupOf(o) === value) }));
   const shownPrefix = option?.provider.normalizePrefix?.(prefix) ?? prefix;
 
   return (
@@ -141,24 +157,49 @@ export function CreateAlias({
         >
           <ShuffleIcon />
         </button>
-        <select value={selected} onChange={(e) => {
-            setSelected(e.target.value);
-            lastSelected.setValue(e.target.value);
-          }} aria-label="Suffix" title={option && suffixOf(option)}>
-          {options.length === 0 && <option value="">Loading…</option>}
-          {/* One optgroup per provider + group (optgroups can't nest), in the provider's own order. */}
-          {[...new Set(options.map((o) => (o.group ? `${o.provider.name} · ${o.group}` : o.provider.name)))].map((label) => (
-            <optgroup key={label} label={label}>
-              {options
-                .filter((o) => (o.group ? `${o.provider.name} · ${o.group}` : o.provider.name) === label)
-                .map((o) => (
-                  <option key={o.key} value={o.key}>
-                    {suffixOf(o)}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
+        <Combobox
+          items={groups}
+          value={option ?? null}
+          onValueChange={(o: DomainOption | null) => {
+            if (!o) return;
+            setSelected(o.key);
+            lastSelected.setValue(o.key);
+          }}
+          itemToStringLabel={(o: DomainOption) => suffixOf(o)}
+          isItemEqualToValue={(a: DomainOption, b: DomainOption) => a.key === b.key}
+          // Typed filter text goes away on close, so the box always shows the selected domain.
+          inputValue={query ?? (option ? suffixOf(option) : '')}
+          onInputValueChange={setQuery}
+          onOpenChange={(open) => !open && setQuery(null)}
+          autoHighlight
+        >
+          <ComboboxInput
+            className="suffix-combobox"
+            // Inputs can't size to their text in every browser (no field-sizing in Firefox), so size it here.
+            style={{ width: `calc(${option ? suffixOf(option).length : 8}ch + 28px)` }}
+            placeholder={options.length ? 'Domain' : 'Loading…'}
+            aria-label="Suffix"
+            title={option && suffixOf(option)}
+          />
+          <ComboboxContent className="min-w-64">
+            <ComboboxEmpty>No domains found.</ComboboxEmpty>
+            <ComboboxList>
+              {(group: (typeof groups)[number], index: number) => (
+                <ComboboxGroup key={group.value} items={group.items}>
+                  <ComboboxLabel>{group.value}</ComboboxLabel>
+                  <ComboboxCollection>
+                    {(o: DomainOption) => (
+                      <ComboboxItem key={o.key} value={o}>
+                        {suffixOf(o)}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxCollection>
+                  {index < groups.length - 1 && <ComboboxSeparator />}
+                </ComboboxGroup>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
       </div>
       {option && (
         <p className="preview truncate" title={`${shownPrefix}${suffixOf(option)}`}>
