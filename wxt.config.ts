@@ -16,8 +16,8 @@ export default defineConfig({
         gecko: {
           // Permanent: Firefox treats a different ID as a different extension.
           id: 'email-aliases@sethhorsley',
-          // First version that shows data_collection_permissions when installing.
-          strict_min_version: '140.0',
+          // First version that supports data_collection_permissions on both desktop (140) and Android (142).
+          strict_min_version: '142.0',
           // Sent only to the user's own alias provider: the API key, and the current site when creating an alias.
           data_collection_permissions: { required: ['authenticationInfo', 'browsingActivity'] },
         },

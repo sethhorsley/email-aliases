@@ -24,7 +24,7 @@ pnpm build:firefox   # Firefox: .output/firefox-mv2
 Then load the folder:
 
 - **Chrome:** `chrome://extensions` → turn on Developer mode → Load unpacked.
-- **Firefox (140 or later):** `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → pick `manifest.json`.
+- **Firefox (142 or later):** `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → pick `manifest.json`.
 
 ## Develop
 
