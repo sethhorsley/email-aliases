@@ -5,6 +5,7 @@
 //  Created by send-16 on 12/21/26.
 //
 
+import SafariServices
 import WebKit
 
 #if os(iOS)
@@ -12,7 +13,6 @@ import UIKit
 typealias PlatformViewController = UIViewController
 #elseif os(macOS)
 import Cocoa
-import SafariServices
 typealias PlatformViewController = NSViewController
 #endif
 
@@ -60,11 +60,21 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-#if os(macOS)
         if (message.body as! String != "open-preferences") {
             return
         }
 
+#if os(iOS)
+        // Before iOS 26.2 the closest page an app can open is its own in Settings.
+        let openAppSettings = { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
+        if #available(iOS 26.2, *) {
+            SFSafariSettings.openExtensionsSettings(forIdentifiers: [extensionBundleIdentifier]) { error in
+                if error != nil { openAppSettings() }
+            }
+        } else {
+            openAppSettings()
+        }
+#elseif os(macOS)
         SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
             guard error == nil else {
                 // Insert code to inform the user that something went wrong.
