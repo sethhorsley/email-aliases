@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { liveCount, PROVIDERS, type Provider } from '@/lib/providers';
 import type { Connected } from '../types';
 import { Header } from './Header';
-import { SettingsIcon } from './icons';
+import { ForwardIcon } from './icons';
 
 export function Settings({
   connected,
@@ -41,15 +41,15 @@ export function Settings({
       <h2>Providers</h2>
       <ul className="settings-list">
         {connected.map(({ provider }) => (
-          <li key={provider.id} className="row">
-            <span>
-              {provider.name}
-              {counts[provider.id] !== undefined && (
-                <small className="muted"> · {counts[provider.id]!.toLocaleString()} aliases</small>
-              )}
-            </span>
-            <button className="icon-btn" onClick={() => onEdit(provider)} aria-label={`${provider.name} settings`} title="Settings">
-              <SettingsIcon />
+          <li key={provider.id}>
+            <button className="row" onClick={() => onEdit(provider)} aria-label={`${provider.name} settings`}>
+              <span>
+                {provider.name}
+                {counts[provider.id] !== undefined && (
+                  <small className="muted"> · {counts[provider.id]!.toLocaleString()} aliases</small>
+                )}
+              </span>
+              <ForwardIcon />
             </button>
           </li>
         ))}
