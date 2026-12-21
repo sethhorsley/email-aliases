@@ -17,6 +17,7 @@ typealias PlatformViewController = NSViewController
 #endif
 
 let extensionBundleIdentifier = "com.mrseth.email-aliases.Extension"
+let privacyPolicy = URL(string: "https://github.com/sethhorsley/email-aliases/blob/main/PRIVACY.md")!
 
 class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
@@ -60,6 +61,15 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if (message.body as! String == "open-privacy") {
+#if os(iOS)
+            UIApplication.shared.open(privacyPolicy)
+#elseif os(macOS)
+            NSWorkspace.shared.open(privacyPolicy)
+#endif
+            return
+        }
+
         if (message.body as! String != "open-preferences") {
             return
         }

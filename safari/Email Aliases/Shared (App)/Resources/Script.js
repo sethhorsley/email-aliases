@@ -24,3 +24,7 @@ function openPreferences() {
 for (const button of document.querySelectorAll("button.open-preferences")) {
     button.addEventListener("click", openPreferences);
 }
+
+document.querySelector("button.privacy").addEventListener("click", () => {
+    webkit.messageHandlers.controller.postMessage("open-privacy");
+});
