@@ -9,7 +9,7 @@ import Cocoa
 import SafariServices
 import WebKit
 
-let extensionBundleIdentifier = "com.sethhorsley.email-aliases.Extension"
+let extensionBundleIdentifier = "com.mrseth.email-aliases.Extension"
 
 class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
