@@ -424,13 +424,17 @@ label {
   background: color-mix(in srgb, var(--badge, var(--muted)) 14%, transparent);
 }
 
-/* The right column turns into an edit button on hover. */
+/* The right column: a View button above the date. Clicking anywhere in it opens the alias. */
 .alias-open {
-  position: relative;
   flex: 0 0 auto;
   align-self: stretch;
   height: auto;
   padding: 0 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
   background: transparent;
   border: none;
   border-radius: var(--radius);
@@ -441,32 +445,27 @@ label {
 }
 
 .edit-hint {
-  position: absolute;
-  inset: 6px 4px;
-  display: none;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: var(--accent-text);
-  background: var(--accent);
+  gap: 3px;
+  padding: 1px 7px;
+  color: var(--muted);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .edit-hint svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 
 .alias-open:hover .edit-hint,
 .alias-open:focus-visible .edit-hint {
-  display: flex;
-}
-
-.alias-open:hover .alias-side,
-.alias-open:focus-visible .alias-side {
-  visibility: hidden;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .alias-row {

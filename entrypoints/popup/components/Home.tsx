@@ -173,17 +173,17 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
                 <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
               </span>
             </button>
-            <button className="alias-open" onClick={() => setOpenKey(keyOf(a))} aria-label={`Edit ${a.email}`} title="Edit">
+            <button className="alias-open" onClick={() => setOpenKey(keyOf(a))} aria-label={`View ${a.email}`} title="View and edit">
+              <span className="edit-hint">
+                <EditIcon />
+                View
+              </span>
               <span className="alias-side">
                 {a.createdAt > 0 && (
                   <time dateTime={new Date(a.createdAt).toISOString()}>
                     {new Date(a.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                   </time>
                 )}
-              </span>
-              <span className="edit-hint">
-                <EditIcon />
-                Edit
               </span>
             </button>
             </div>
