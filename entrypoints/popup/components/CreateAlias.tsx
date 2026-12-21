@@ -50,6 +50,7 @@ export function CreateAlias({
   onCreated: (alias: ProviderAlias) => void;
 }) {
   const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
+  const [hideShared, setHideShared] = useState<Record<string, boolean>>({});
   const [addRandom, setAddRandom] = useState<Record<string, boolean>>({});
   /** Each domain's random ending, made when first shown and kept until the next create. */
   const [endings, setEndings] = useState<Record<string, string>>({});
@@ -70,7 +71,9 @@ export function CreateAlias({
   const [busy, setBusy] = useState(false);
   const createButton = useRef<HTMLButtonElement>(null);
   const options: DomainOption[] = connected.flatMap(({ provider }) =>
-    (domains[provider.id]?.domains ?? []).map((d) => ({ ...d, key: domainKey(provider, d), provider })),
+    (domains[provider.id]?.domains ?? [])
+      .filter((d) => !hideShared[provider.id] || d.group !== provider.sharedDomains)
+      .map((d) => ({ ...d, key: domainKey(provider, d), provider })),
   );
   // While loading, don't fall back to another domain: Enter would create the alias there.
   const option = options.find((o) => o.key === selected) ?? (loading ? undefined : options[0]);
@@ -101,12 +104,13 @@ export function CreateAlias({
         lastSelected.getValue(),
         activeTabOrigin(),
         ...connected.map(async ({ provider, token }) => {
-          const [cache, last, random] = await Promise.all([
+          const [cache, last, random, hide] = await Promise.all([
             provider.createClient!(token).domains ? provider.domains.getValue() : PROVIDER_PICKS,
             provider.lastDomain.getValue(),
             !!provider.canAddRandom && provider.addRandom.getValue(),
+            !!provider.sharedDomains && provider.hideShared.getValue(),
           ]);
-          return { id: provider.id, cache, last, random };
+          return { id: provider.id, cache, last, random, hide };
         }),
       ]);
       if (!current) return;
@@ -115,6 +119,7 @@ export function CreateAlias({
       if (perProvider.every((p) => p.cache)) setLoading(false);
       setLastDomains(Object.fromEntries(perProvider.flatMap((p) => (p.last ? [[p.id, p.last]] : []))));
       setAddRandom(Object.fromEntries(perProvider.map((p) => [p.id, p.random])));
+      setHideShared(Object.fromEntries(perProvider.map((p) => [p.id, p.hide])));
       setSelected((s) => s || saved);
       setOrigin(tabOrigin);
       // Prefill with the site's host unless the user already started typing.
@@ -245,7 +250,7 @@ export function CreateAlias({
             className="suffix-combobox"
             // Inputs can't size to their text in every browser (no field-sizing in Firefox), so size it here.
             style={{ width: `calc(${option ? suffixOf(option).length : 8}ch + 28px)` }}
-            placeholder={options.length ? 'Search…' : 'Loading…'}
+            placeholder={options.length ? 'Search…' : loading ? 'Loading…' : 'No domains'}
             aria-label="Suffix"
             title={option && suffixOf(option)}
           />

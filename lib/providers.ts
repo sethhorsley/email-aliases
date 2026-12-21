@@ -89,6 +89,8 @@ type ProviderDef<Raw> = {
   normalizePrefix?: (prefix: string) => string;
   /** Adds no random characters itself, so offer a setting for the extension to add them. */
   canAddRandom?: boolean;
+  /** AliasDomain.group of the provider's own shared domains, which a setting can hide. */
+  sharedDomains?: string;
 };
 
 const provider = <Raw>(def: ProviderDef<Raw>) => {
@@ -104,6 +106,8 @@ const provider = <Raw>(def: ProviderDef<Raw>) => {
     requests,
     /** Setting for canAddRandom providers: end new prefixes with "." and random characters. */
     addRandom: storage.defineItem<boolean>(`sync:${def.id}_add_random`, { fallback: false }),
+    /** Setting for sharedDomains providers: leave those out of the create form. */
+    hideShared: storage.defineItem<boolean>(`sync:${def.id}_hide_shared_domains`, { fallback: false }),
     /** For providers that pick the domain themselves (Fastmail): the one their last create used. */
     lastDomain: storage.defineItem<string | null>(`local:${def.id}_last_domain`, { fallback: null }),
   };
@@ -131,6 +135,7 @@ export const PROVIDERS: Provider[] = [
     tokenUrl: 'https://app.simplelogin.io/dashboard/api_key',
     createClient: simplelogin.createSimpleLoginClient,
     toAlias: simplelogin.toAlias,
+    sharedDomains: simplelogin.SHARED_DOMAINS,
   }),
   provider({
     id: 'forwardemail',

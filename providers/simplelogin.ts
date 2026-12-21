@@ -4,6 +4,9 @@ import type { Alias, AliasDomain, CreateAliasInput, Stat } from '@/lib/types';
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
 export const SIMPLELOGIN_API = 'https://app.simplelogin.io';
 
+/** Dropdown group for the domains SimpleLogin shares between all its users. */
+export const SHARED_DOMAINS = 'SimpleLogin domains';
+
 /** As SimpleLogin returns it; cached whole. Only the fields we read are typed. */
 export type SimpleLoginAlias = {
   id: number;
@@ -76,7 +79,7 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
       return suffixes.map((s: { suffix: string; signed_suffix: string; is_custom: boolean }) => ({
         value: s.signed_suffix,
         suffix: s.suffix,
-        group: s.is_custom ? 'Your domains' : 'SimpleLogin domains',
+        group: s.is_custom ? 'Your domains' : SHARED_DOMAINS,
       }));
     },
 

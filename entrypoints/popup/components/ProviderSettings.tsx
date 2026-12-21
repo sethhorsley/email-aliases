@@ -4,6 +4,7 @@ import { requestRefresh } from '@/lib/refresh';
 import type { Stat } from '@/lib/types';
 import { DeletedAliases } from './DeletedAliases';
 import { Header } from './Header';
+import { SettingSwitch } from './SettingSwitch';
 
 export function ProviderSettings({
   provider,
@@ -23,13 +24,11 @@ export function ProviderSettings({
   const [cache, setCache] = useState<AliasCache | null>(null);
   const [status, setStatus] = useState<RefreshStatus>({ state: 'idle' });
   const [requestLog, setRequestLog] = useState<RequestLog>([]);
-  const [addRandom, setAddRandom] = useState<boolean>(); // undefined until loaded
 
   useEffect(() => {
     provider.aliases.getValue().then(setCache);
     provider.refreshStatus.getValue().then(setStatus);
     provider.requests.getValue().then(setRequestLog);
-    provider.addRandom.getValue().then(setAddRandom);
     const unwatch = [
       provider.aliases.watch(setCache),
       provider.refreshStatus.watch(setStatus),
@@ -80,6 +79,7 @@ export function ProviderSettings({
     await provider.domains.removeValue();
     await provider.requests.removeValue();
     await provider.addRandom.removeValue();
+    await provider.hideShared.removeValue();
     await provider.token.setValue(null);
     onRemoved();
   }
@@ -135,24 +135,23 @@ export function ProviderSettings({
           {check.message}
         </p>
       )}
-      {savedToken && provider.canAddRandom && addRandom !== undefined && (
+      {savedToken && (provider.canAddRandom || provider.sharedDomains) && (
         <section>
           <h2>New aliases</h2>
-          <label className="switch">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={addRandom}
-              onChange={(e) => {
-                setAddRandom(e.target.checked);
-                provider.addRandom.setValue(e.target.checked);
-              }}
+          {provider.canAddRandom && (
+            <SettingSwitch
+              setting={provider.addRandom}
+              title="Add random characters"
+              hint="stripe.x7k2p@… instead of stripe@…, so addresses are harder to guess"
             />
-            <span className="switch-text">
-              <strong>Add random characters</strong>
-              <small>stripe.x7k2p@… instead of stripe@…, so addresses are harder to guess</small>
-            </span>
-          </label>
+          )}
+          {provider.sharedDomains && (
+            <SettingSwitch
+              setting={provider.hideShared}
+              title={`Hide ${provider.sharedDomains}`}
+              hint="Only show your own domains when creating an alias"
+            />
+          )}
         </section>
       )}
       {savedToken && cache && (
