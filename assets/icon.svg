@@ -1,0 +1,24 @@
+<!-- An envelope wearing a mask. The PNGs in public/icon are rendered from this. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c74ff" />
+      <stop offset="1" stop-color="#4338ca" />
+    </linearGradient>
+    <clipPath id="envelope"><rect x="12" y="22" width="104" height="84" rx="12" /></clipPath>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)" />
+  <g clip-path="url(#envelope)">
+    <rect x="12" y="22" width="104" height="84" fill="#fff" />
+    <!-- Flap -->
+    <path d="M8 22 H120 L70 61 Q64 65 58 61 Z" fill="#c7c3ff" />
+    <!-- Mask, with its eyes cut out -->
+    <path
+      fill="#2a2673"
+      fill-rule="evenodd"
+      d="M12 53 C30 46 50 49 64 57 C78 49 98 46 116 53 V68 C114 86 103 95 88 95 C76 95 69 88 64 81 C59 88 52 95 40 95 C25 95 14 86 12 68 Z
+         M25 69 C31 60 46 61 53 73 C45 83 30 81 25 69 Z
+         M103 69 C97 60 82 61 75 73 C83 83 98 81 103 69 Z"
+    />
+  </g>
+</svg>
