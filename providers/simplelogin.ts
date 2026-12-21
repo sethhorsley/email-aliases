@@ -128,6 +128,11 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
       return { ...a, note };
     },
 
+    // The dashboard has no per-alias page; search it for the address.
+    async webUrl(a: SimpleLoginAlias) {
+      return `${SIMPLELOGIN_API}/dashboard/?${new URLSearchParams({ sort: '', filter: '', query: a.email })}`;
+    },
+
     async delete(a: SimpleLoginAlias) {
       await request(`/api/aliases/${a.id}`, { method: 'DELETE' });
     },

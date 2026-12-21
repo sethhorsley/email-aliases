@@ -23,6 +23,11 @@ export const setAliasDescription = (provider: Provider, token: string, id: strin
 export const softDeleteAlias = (provider: Provider, token: string, id: string) =>
   update(provider, token, id, (c, raw) => c.softDelete!(raw));
 
+export async function openInProvider(provider: Provider, token: string, id: string) {
+  const url = await provider.createClient!(token).webUrl!(await cachedRaw(provider, id));
+  await browser.tabs.create({ url });
+}
+
 export async function deleteAlias(provider: Provider, token: string, id: string) {
   await provider.createClient!(token).delete(await cachedRaw(provider, id));
   const cache = await provider.aliases.getValue();

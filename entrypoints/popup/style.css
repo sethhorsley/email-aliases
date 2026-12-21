@@ -838,3 +838,30 @@ button.small {
 .deleted-note {
   margin: 8px 0 0;
 }
+
+.item-badges {
+  align-items: center;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  margin-left: auto;
+  padding: 2px 4px;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  font-size: 12px;
+}
+
+.link-btn:hover:not(:disabled) {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.link-btn svg {
+  width: 12px;
+  height: 12px;
+}

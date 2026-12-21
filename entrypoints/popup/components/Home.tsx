@@ -6,9 +6,10 @@ import { SORTS, type SortKey } from '@/lib/sort';
 import type { Alias } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
+import { openInProvider } from '@/lib/actions';
 import { AliasDetail } from './AliasDetail';
 import { Header } from './Header';
-import { BackIcon, CopyIcon, EditIcon, SearchIcon, SettingsIcon } from './icons';
+import { BackIcon, CopyIcon, EditIcon, ExternalIcon, SearchIcon, SettingsIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -110,6 +111,19 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
             <span className={`badge badge-state-${opened.enabled ? 'enabled' : 'disabled'}`}>
               {opened.enabled ? 'Enabled' : 'Disabled'}
             </span>
+            {opened.provider.createClient!(tokenOf(opened)).webUrl && (
+              <button
+                className="link-btn"
+                onClick={() =>
+                  openInProvider(opened.provider, tokenOf(opened), opened.id).catch((e) =>
+                    setErrors((list) => [...list, `${opened.provider.name}: ${(e as Error).message}`]),
+                  )
+                }
+              >
+                Open in {opened.provider.name}
+                <ExternalIcon />
+              </button>
+            )}
           </div>
           <AliasDetail key={openKey} alias={opened} token={tokenOf(opened)} onStatus={setStatus} />
         </div>

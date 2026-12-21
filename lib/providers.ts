@@ -18,6 +18,8 @@ export type AliasClient<Raw> = {
   setDescription(alias: Raw, description: string): Promise<Raw>;
   /** Soft delete, for providers that keep deleted aliases around (Fastmail); returns the alias as it now is. */
   softDelete?(alias: Raw): Promise<Raw>;
+  /** The alias's page in the provider's own web app. */
+  webUrl?(alias: Raw): Promise<string>;
   /** Removes the alias for good (as far as the provider allows). */
   delete(alias: Raw): Promise<void>;
   /** Domains create() can use. Providers without a choice leave this out. */

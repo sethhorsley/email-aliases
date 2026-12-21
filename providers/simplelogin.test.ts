@@ -149,3 +149,9 @@ test('setDescription PATCHes the note', async () => {
   const [u, init] = fetchMock.mock.calls[0]!;
   expect([init!.method, new URL(String(u)).pathname, init!.body]).toEqual(['PATCH', '/api/aliases/5', '{"note":"shop"}']);
 });
+
+test('webUrl searches the dashboard for the address', async () => {
+  expect(await createSimpleLoginClient('key').webUrl({ ...alias(5), email: 'healthcare.q2ck6@seth4242.com' })).toBe(
+    'https://app.simplelogin.io/dashboard/?sort=&filter=&query=healthcare.q2ck6%40seth4242.com',
+  );
+});

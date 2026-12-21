@@ -75,6 +75,13 @@ export function createFastmailClient(token: string, onResponse?: (status: number
       await getSession();
     },
 
+    // e.g. https://app.fastmail.com/settings/masked/masked-154918908?u=4849404f, where u is the
+    // account id ("u4849404f") without its "u"; it picks the right login if several are signed in.
+    async webUrl(m: MaskedEmail) {
+      const { accountId } = await getSession();
+      return `https://app.fastmail.com/settings/masked/${encodeURIComponent(m.id)}?u=${accountId.replace(/^u/, '')}`;
+    },
+
     async setEnabled(m: MaskedEmail, enabled: boolean): Promise<MaskedEmail> {
       const state = enabled ? 'enabled' : 'disabled';
       await update(m.id, { state });

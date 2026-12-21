@@ -100,3 +100,10 @@ test('surfaces notUpdated errors', async () => {
     createFastmailClient('t').setEnabled({ id: 'm1', email: 'a@x', state: 'enabled', forDomain: null, description: null }, false),
   ).rejects.toThrow('notFound');
 });
+
+test('webUrl points at the masked email settings page for this account', async () => {
+  mockFetch(['MaskedEmail/get', { list: [] }, '0']);
+  expect(await createFastmailClient('t').webUrl({ ...m, id: 'masked-154918908' })).toBe(
+    'https://app.fastmail.com/settings/masked/masked-154918908?u=123', // account id u123
+  );
+});
