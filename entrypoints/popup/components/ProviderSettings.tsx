@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { liveCount, summarizeRequests, type AliasCache, type Provider, type RefreshStatus, type RequestLog } from '@/lib/providers';
 import { requestRefresh } from '@/lib/refresh';
 import type { Stat } from '@/lib/types';
+import { DeletedAliases } from './DeletedAliases';
 import { Header } from './Header';
 
 export function ProviderSettings({
@@ -151,6 +152,9 @@ export function ProviderSettings({
             </p>
           )}
         </section>
+      )}
+      {savedToken && cache && provider.createClient!(savedToken).softDelete && (
+        <DeletedAliases provider={provider} token={savedToken} cache={cache} />
       )}
       {savedToken && (
         <section>

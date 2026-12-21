@@ -424,9 +424,6 @@ label {
   background: color-mix(in srgb, var(--badge, var(--muted)) 14%, transparent);
 }
 
-
-
-
 /* The right column turns into an edit button on hover. */
 .alias-open {
   position: relative;
@@ -563,10 +560,6 @@ label {
   min-width: 0;
 }
 
-.row-action {
-  flex: 0 0 auto;
-}
-
 .alias-row.is-disabled .alias-email,
 .alias-row.is-disabled .alias-meta {
   opacity: 0.55;
@@ -574,10 +567,6 @@ label {
 
 .alias-row.is-disabled .alias-email {
   text-decoration: line-through;
-}
-
-.danger-icon:hover:not(:disabled) {
-  color: var(--danger);
 }
 
 /* ---------- dialog */
@@ -636,15 +625,6 @@ button.danger-solid:hover:not(:disabled) {
   text-decoration-thickness: 1px;
 }
 
-.badge-deleted {
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 14%, transparent);
-}
-
-.row-action.is-danger {
-  color: var(--danger);
-}
-
 /* ---------- alias page (in place of the list, under the create form) */
 
 [hidden] {
@@ -699,10 +679,6 @@ button.danger-solid:hover:not(:disabled) {
 
 .badge-state-enabled {
   --badge: #16a34a;
-}
-
-.badge-state-deleted {
-  --badge: var(--danger);
 }
 
 .alias-panel {
@@ -825,4 +801,40 @@ textarea:focus {
 /* Line the description up under the email, past the icon. */
 .alias-meta {
   padding-left: 19px;
+}
+
+/* ---------- deleted aliases (provider settings) */
+
+.deleted-list {
+  display: grid;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.deleted-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.deleted-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+button.small {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.deleted-note {
+  margin: 8px 0 0;
 }

@@ -23,9 +23,8 @@ export function AliasDetail({
 
   useEffect(() => setDraft(a.description), [a.id, a.description]);
 
+  // Fastmail: soft delete (hides it; permanent delete is under its settings). Others: permanent, confirmed.
   const canSoftDelete = !!a.provider.createClient!(token).softDelete;
-  // Like masked-email-manager: a soft-deleted address can be destroyed only if it never received mail.
-  const canDestroy = !a.deleted || !a.lastActivityAt;
 
   async function run(label: string, action: () => Promise<unknown>, done: string) {
     setBusy(label);
@@ -63,8 +62,8 @@ export function AliasDetail({
         <input
           type="checkbox"
           role="switch"
-          checked={a.enabled && !a.deleted}
-          disabled={!!busy || a.deleted}
+          checked={a.enabled}
+          disabled={!!busy}
           onChange={(e) => {
             const on = e.target.checked;
             run('toggle', () => setAliasEnabled(a.provider, token, a.id, on), `${on ? 'Enabled' : 'Disabled'} ${a.email}`);
@@ -73,7 +72,7 @@ export function AliasDetail({
         <span className="switch-text">
           <strong>Forwarding</strong>
           <small>
-            {a.deleted ? 'Deleted: mail bounces' : a.enabled ? 'Mail is delivered to you' : 'Mail is not delivered'}
+            {a.enabled ? 'Mail is delivered to you' : 'Mail is not delivered'}
           </small>
         </span>
         {busy === 'toggle' && <span className="spinner" />}
@@ -121,7 +120,7 @@ export function AliasDetail({
       </dl>
 
       <div className="stack">
-        {!a.deleted && canSoftDelete && (
+        {canSoftDelete ? (
           <button
             className="danger"
             disabled={!!busy}
@@ -129,15 +128,11 @@ export function AliasDetail({
           >
             {busy === 'delete' ? 'Deleting…' : 'Delete'}
           </button>
+        ) : (
+          <button className="danger" disabled={!!busy} onClick={() => setConfirming({ busy: false })}>
+            Delete permanently
+          </button>
         )}
-        {(a.deleted || !canSoftDelete) &&
-          (canDestroy ? (
-            <button className="danger" disabled={!!busy} onClick={() => setConfirming({ busy: false })}>
-              Delete permanently
-            </button>
-          ) : (
-            <small>{a.provider.name} only lets you permanently delete addresses that never received mail.</small>
-          ))}
       </div>
 
       {confirming && (

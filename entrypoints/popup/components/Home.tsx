@@ -47,6 +47,8 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   // All providers interleaved in one list.
   const aliases: ProviderAlias[] = connected
     .flatMap(({ provider }) => (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })))
+    // Soft-deleted ones stay cached; they're managed under the provider's settings.
+    .filter((a) => !a.deleted)
     .sort(SORTS[sort].compare);
 
   // ponytail: substring match over the cache; swap in fuzzy search if this feels too strict.
@@ -105,8 +107,8 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
             </button>
           </div>
           <div className="item-badges">
-            <span className={`badge badge-state-${opened.deleted ? 'deleted' : opened.enabled ? 'enabled' : 'disabled'}`}>
-              {opened.deleted ? 'Deleted' : opened.enabled ? 'Enabled' : 'Disabled'}
+            <span className={`badge badge-state-${opened.enabled ? 'enabled' : 'disabled'}`}>
+              {opened.enabled ? 'Enabled' : 'Disabled'}
             </span>
           </div>
           <AliasDetail key={openKey} alias={opened} token={tokenOf(opened)} onStatus={setStatus} />
@@ -159,11 +161,6 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
             </button>
             <button className="alias-open" onClick={() => setOpenKey(keyOf(a))} aria-label={`Edit ${a.email}`} title="Edit">
               <span className="alias-side">
-                {a.deleted ? (
-                  <span className="badge badge-deleted">Deleted</span>
-                ) : (
-                  !a.enabled && <span className="badge">Disabled</span>
-                )}
                 {a.createdAt > 0 && (
                   <time dateTime={new Date(a.createdAt).toISOString()}>
                     {new Date(a.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
