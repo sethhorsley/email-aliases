@@ -1,6 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Provider } from '@/lib/providers';
+import type { DomainCache, Provider } from '@/lib/providers';
 import { maxPrefixLength, randomPrefix, siteName } from '@/lib/prefix';
 import { ResetIcon, ShuffleIcon } from './icons';
 import {
@@ -18,13 +18,7 @@ import {
 import type { AliasDomain } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 
-type DomainOption = AliasDomain & {
-  key: string;
-  provider: Provider;
-  token: string;
-  /** Added to the end of the prefix, e.g. ".x7k2p", when the provider's addRandom setting is on. */
-  random: string;
-};
+type DomainOption = AliasDomain & { key: string; provider: Provider };
 
 // Same shape as SimpleLogin's and Fastmail's.
 const randomEnding = () => `.${randomPrefix(5)}`;
@@ -35,22 +29,18 @@ async function activeTabOrigin() {
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
-
-// ponytail: keyed by position in the dropdown, so it drifts if a provider's domain list changes order.
 const lastSelected = storage.defineItem<string>('local:last_selected_domain', { fallback: '' });
 
-// SimpleLogin's signed suffixes are valid for 10 minutes; reload a little before that.
+// SimpleLogin's signed suffixes are valid for 10 minutes; refetch a little before that.
 const DOMAINS_TTL_MS = 9 * 60_000;
+const isStale = (cache?: DomainCache) => !cache || Date.now() - cache.fetchedAt > DOMAINS_TTL_MS;
 
-/** The provider's own list, or for providers that pick the domain themselves (Fastmail), one entry
- * whose suffix is filled in from the domain their last create used (their API doesn't expose it).
- * Keys are positional so a reload (new random words) keeps the selection. */
-async function domainsFor({ provider, token }: Connected): Promise<DomainOption[]> {
-  const client = provider.createClient!(token);
-  const domains: AliasDomain[] = client.domains ? await client.domains() : [{ value: '', suffix: '' }];
-  const addRandom = !!provider.canAddRandom && (await provider.addRandom.getValue());
-  return domains.map((d, i) => ({ ...d, key: `${provider.id}:${i}`, provider, token, random: addRandom ? randomEnding() : '' }));
-}
+// Providers that pick the domain themselves (Fastmail) get one entry; its suffix is filled in from
+// the domain their last create used (their API doesn't expose it).
+const PROVIDER_PICKS: DomainCache = { domains: [{ value: '', suffix: '' }], fetchedAt: Infinity };
+
+/** Which domain a suffix is, whatever its random word: ".uzfdv@a.com" → ".@a.com". */
+const domainKey = (provider: Provider, d: AliasDomain) => `${provider.id}:${d.suffix.replace(/^\..*@/, '.@')}`;
 
 export function CreateAlias({
   connected,
@@ -60,9 +50,16 @@ export function CreateAlias({
   onCreated: (alias: ProviderAlias) => void;
 }) {
   const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
+  const [addRandom, setAddRandom] = useState<Record<string, boolean>>({});
+  const [ending, setEnding] = useState(randomEnding);
+  /** What the extension itself adds to the end of a prefix, e.g. ".x7k2p" (the provider's addRandom setting). */
+  const randomOf = (o: DomainOption) => (addRandom[o.provider.id] ? ending : '');
   // Fastmail adds "." + random characters, like "grafana.xkxzp@statecert.com".
-  const suffixOf = (o: DomainOption) => (o.suffix && o.random + o.suffix) || `.xxxxx@${lastDomains[o.provider.id] ?? `(${o.provider.name} domain)`}`;
-  const [options, setOptions] = useState<DomainOption[]>([]);
+  const suffixOf = (o: DomainOption) => (o.suffix && randomOf(o) + o.suffix) || `.xxxxx@${lastDomains[o.provider.id] ?? `(${o.provider.name} domain)`}`;
+  const [domains, setDomains] = useState<Record<string, DomainCache>>({});
+  /** Until every provider's domains are known (or failed to load). */
+  const [loading, setLoading] = useState(true);
+  const fetching = useRef<Record<string, Promise<DomainCache>>>({});
   const [selected, setSelected] = useState('');
   const [prefix, setPrefix] = useState('');
   /** Text typed in the open domain list; null while it's closed. */
@@ -71,7 +68,12 @@ export function CreateAlias({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const createButton = useRef<HTMLButtonElement>(null);
-  const ready = !!selected;
+  const options: DomainOption[] = connected.flatMap(({ provider }) =>
+    (domains[provider.id]?.domains ?? []).map((d) => ({ ...d, key: domainKey(provider, d), provider })),
+  );
+  // While loading, don't fall back to another domain: Enter would create the alias there.
+  const option = options.find((o) => o.key === selected) ?? (loading ? undefined : options[0]);
+  const ready = !!option;
 
   // Open the popup, press Enter: focus Create once it's enabled, unless the user is already in a field.
   // Not refocused after a create, so a second Enter can't make another alias by accident.
@@ -79,29 +81,58 @@ export function CreateAlias({
     if (ready && document.activeElement === document.body) createButton.current?.focus();
   }, [ready]);
 
+  /** Fetches and saves a provider's domains; callers at the same time share one request. */
+  function fetchDomains({ provider, token }: Connected): Promise<DomainCache> {
+    return (fetching.current[provider.id] ??= (async () => {
+      const cache = { fetchedAt: Date.now(), domains: await provider.createClient!(token).domains!() };
+      await provider.domains.setValue(cache);
+      setDomains((prev) => ({ ...prev, [provider.id]: cache }));
+      return cache;
+    })().finally(() => delete fetching.current[provider.id]));
+  }
+
   useEffect(() => {
-    for (const { provider } of connected) {
-      provider.lastDomain.getValue().then((d) => d && setLastDomains((prev) => ({ ...prev, [provider.id]: d })));
-    }
-    activeTabOrigin().then((o) => {
-      setOrigin(o);
+    let current = true;
+    const known: Record<string, DomainCache> = {};
+    // Everything saved, in one go, so the form is complete the first time it's drawn.
+    async function showSaved() {
+      const [saved, tabOrigin, ...perProvider] = await Promise.all([
+        lastSelected.getValue(),
+        activeTabOrigin(),
+        ...connected.map(async ({ provider, token }) => {
+          const [cache, last, random] = await Promise.all([
+            provider.createClient!(token).domains ? provider.domains.getValue() : PROVIDER_PICKS,
+            provider.lastDomain.getValue(),
+            !!provider.canAddRandom && provider.addRandom.getValue(),
+          ]);
+          return { id: provider.id, cache, last, random };
+        }),
+      ]);
+      if (!current) return;
+      for (const p of perProvider) if (p.cache) known[p.id] = p.cache;
+      setDomains({ ...known });
+      if (perProvider.every((p) => p.cache)) setLoading(false);
+      setLastDomains(Object.fromEntries(perProvider.flatMap((p) => (p.last ? [[p.id, p.last]] : []))));
+      setAddRandom(Object.fromEntries(perProvider.map((p) => [p.id, p.random])));
+      setSelected((s) => s || saved);
+      setOrigin(tabOrigin);
       // Prefill with the site's host unless the user already started typing.
-      setPrefix((p) => p || (o ? siteName(new URL(o).hostname) : ''));
-    });
-    const loadDomains = () =>
-      Promise.allSettled(connected.map(domainsFor)).then((results) => {
-        const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-        setOptions(all);
-        lastSelected.getValue().then((saved) =>
-          setSelected((current) => [current, saved].find((k) => all.some((o) => o.key === k)) ?? all[0]?.key ?? ''),
-        );
-      });
-    loadDomains();
-    const timer = setInterval(loadDomains, DOMAINS_TTL_MS);
-    return () => clearInterval(timer);
+      setPrefix((p) => p || (tabOrigin ? siteName(new URL(tabOrigin).hostname) : ''));
+    }
+    const refreshStale = () =>
+      Promise.allSettled(
+        connected.filter(({ provider }) => isStale(known[provider.id])).map(async (c) => (known[c.provider.id] = await fetchDomains(c))),
+      );
+    showSaved()
+      .then(refreshStale)
+      .finally(() => current && setLoading(false));
+    const timer = setInterval(refreshStale, 60_000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
   }, [connected]);
 
-  const option = options.find((o) => o.key === selected);
   const selectedSuffix = option ? suffixOf(option) : '';
   const maxLength = option ? maxPrefixLength(suffixOf(option)) : 64;
   // A long site name, or switching to a longer domain, can't push the address past the limit.
@@ -111,13 +142,22 @@ export function CreateAlias({
   async function create(e: FormEvent | null, random = false) {
     e?.preventDefault();
     if (!option) return;
-    const { provider, token } = option;
     setBusy(true);
     setError('');
     try {
+      const { provider, key } = option;
+      const connection = connected.find((c) => c.provider === provider)!;
+      const { token } = connection;
+      let domain = option.value;
+      if (!random && isStale(domains[provider.id])) {
+        // Its signature may have expired; use the same domain from a fresh list.
+        const fresh = (await fetchDomains(connection)).domains.find((d) => domainKey(provider, d) === key);
+        if (!fresh) throw new Error(`${suffixOf(option)} is no longer available in ${provider.name}`);
+        domain = fresh.value;
+      }
       const raw = await provider.createClient!(token).create({
-        prefix: random || !prefix ? undefined : prefix + option.random,
-        domain: random ? undefined : option.value || undefined,
+        prefix: random || !prefix ? undefined : prefix + randomOf(option),
+        domain: random ? undefined : domain || undefined,
         // Site goes in forDomain only; Fastmail's docs say description is for user-written text.
         forDomain: origin,
       });
@@ -125,13 +165,12 @@ export function CreateAlias({
       await provider.aliases.setValue({ ...cache, raw: [raw, ...cache.raw] });
       const alias = provider.toAlias!(raw);
       if (!option.value) {
-        const domain = alias.email.split('@')[1]!;
-        await provider.lastDomain.setValue(domain);
-        setLastDomains((prev) => ({ ...prev, [provider.id]: domain }));
+        const used = alias.email.split('@')[1]!;
+        await provider.lastDomain.setValue(used);
+        setLastDomains((prev) => ({ ...prev, [provider.id]: used }));
       }
       if (!random) setPrefix('');
-      // Fresh characters for the next one.
-      setOptions((prev) => prev.map((o) => (o.random ? { ...o, random: randomEnding() } : o)));
+      setEnding(randomEnding()); // fresh characters for the next one
       onCreated({ ...alias, provider });
     } catch (err) {
       setError((err as Error).message);

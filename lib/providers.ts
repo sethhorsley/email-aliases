@@ -38,6 +38,10 @@ export type AliasCache = { raw: unknown[]; fetchedAt: number };
 const aliasCache = (id: string) =>
   storage.defineItem<AliasCache>(`local:${id}_raw_aliases`, { fallback: { raw: [], fetchedAt: 0 } });
 
+/** The provider's domains(), kept so the create form can show them as soon as the popup opens. */
+export type DomainCache = { domains: AliasDomain[]; fetchedAt: number };
+const domainCache = (id: string) => storage.defineItem<DomainCache | null>(`local:${id}_domains`, { fallback: null });
+
 // Written by whoever runs the refresh (normally the background) so any open popup can show it.
 export type RefreshStatus =
   | { state: 'idle' }
@@ -95,6 +99,7 @@ const provider = <Raw>(def: ProviderDef<Raw>) => {
     createClient: def.createClient && ((token: string) => def.createClient!(token, (status) => logRequest(requests, status))),
     token: apiToken(`${def.id}_api_token`),
     aliases: aliasCache(def.id),
+    domains: domainCache(def.id),
     refreshStatus: refreshStatus(def.id),
     requests,
     /** Setting for canAddRandom providers: end new prefixes with "." and random characters. */

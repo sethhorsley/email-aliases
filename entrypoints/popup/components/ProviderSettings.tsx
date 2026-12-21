@@ -69,6 +69,7 @@ export function ProviderSettings({
   // Saves without checking, by request: a bad key just shows an error on the home page.
   async function save(e: FormEvent) {
     e.preventDefault();
+    await provider.domains.removeValue(); // may be another account's
     await provider.token.setValue(token.trim());
     onSaved();
   }
@@ -76,6 +77,7 @@ export function ProviderSettings({
   async function remove() {
     if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
     await provider.aliases.removeValue();
+    await provider.domains.removeValue();
     await provider.requests.removeValue();
     await provider.addRandom.removeValue();
     await provider.token.setValue(null);
