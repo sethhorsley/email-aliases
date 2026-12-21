@@ -1,4 +1,4 @@
-<!-- An envelope wearing a mask. The PNGs in public/icon are rendered from this. -->
+<!-- An envelope wearing a mask. The PNGs in public/icon are rendered from this; 128.png is 96px of artwork with 16px of clear padding, as the Chrome Web Store asks. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
