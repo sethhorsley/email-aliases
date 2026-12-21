@@ -19,3 +19,9 @@ export function maxPrefixLength(suffix: string): number {
   const localTail = at === -1 ? 0 : at; // characters the provider adds before the @
   return Math.max(0, Math.min(64 - localTail, 254 - suffix.length));
 }
+
+/** Random lowercase letters and digits, valid as a prefix for every provider. */
+export function randomPrefix(length = 8): string {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(length)), (n) => chars[n % chars.length]).join('');
+}

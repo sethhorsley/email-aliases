@@ -865,22 +865,25 @@ button.small {
   height: 12px;
 }
 
-.create-actions {
-  display: flex;
-  gap: 8px;
+.address-field .shuffle {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin-right: 4px;
+  color: var(--muted);
+  background: transparent;
+  border: none;
 }
 
-.create-actions .primary {
-  flex: 1;
+.address-field .shuffle svg,
+.random-address svg {
+  width: 13px;
+  height: 13px;
 }
 
-.create-actions button:not(.primary) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.create-actions svg {
-  width: 14px;
-  height: 14px;
+.random-address {
+  align-self: flex-start;
+  margin: -4px 0 0;
+  padding: 0;
 }
