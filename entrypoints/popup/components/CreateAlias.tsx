@@ -51,9 +51,10 @@ export function CreateAlias({
 }) {
   const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
   const [addRandom, setAddRandom] = useState<Record<string, boolean>>({});
-  const [ending, setEnding] = useState(randomEnding);
+  /** Each domain's random ending, made when first shown and kept until the next create. */
+  const [endings, setEndings] = useState<Record<string, string>>({});
   /** What the extension itself adds to the end of a prefix, e.g. ".x7k2p" (the provider's addRandom setting). */
-  const randomOf = (o: DomainOption) => (addRandom[o.provider.id] ? ending : '');
+  const randomOf = (o: DomainOption) => (addRandom[o.provider.id] ? (endings[o.key] ??= randomEnding()) : '');
   // Fastmail adds "." + random characters, like "grafana.xkxzp@statecert.com".
   const suffixOf = (o: DomainOption) => (o.suffix && randomOf(o) + o.suffix) || `.xxxxx@${lastDomains[o.provider.id] ?? `(${o.provider.name} domain)`}`;
   const [domains, setDomains] = useState<Record<string, DomainCache>>({});
@@ -170,7 +171,7 @@ export function CreateAlias({
         setLastDomains((prev) => ({ ...prev, [provider.id]: used }));
       }
       if (!random) setPrefix('');
-      setEnding(randomEnding()); // fresh characters for the next one
+      setEndings({}); // fresh characters for the next one
       onCreated({ ...alias, provider });
     } catch (err) {
       setError((err as Error).message);
