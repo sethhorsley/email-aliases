@@ -59,8 +59,12 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
     : aliases;
 
   async function copy(email: string) {
-    await navigator.clipboard.writeText(email);
-    setStatus(`Copied ${email}`);
+    try {
+      await navigator.clipboard.writeText(email);
+      setStatus(`Copied ${email}`);
+    } catch {
+      setStatus(`Couldn't copy ${email}`);
+    }
   }
 
   const keyOf = (a: ProviderAlias) => `${a.provider.id}:${a.id}`;

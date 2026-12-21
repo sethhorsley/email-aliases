@@ -1,5 +1,5 @@
 import { storage } from 'wxt/utils/storage';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Provider } from '@/lib/providers';
 import { maxPrefixLength, randomPrefix, siteName } from '@/lib/prefix';
 import { ResetIcon, ShuffleIcon } from './icons';
@@ -60,6 +60,14 @@ export function CreateAlias({
   const [origin, setOrigin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const createButton = useRef<HTMLButtonElement>(null);
+  const ready = !!selected;
+
+  // Open the popup, press Enter: focus Create once it's enabled, unless the user is already in a field.
+  // Not refocused after a create, so a second Enter can't make another alias by accident.
+  useEffect(() => {
+    if (ready && document.activeElement === document.body) createButton.current?.focus();
+  }, [ready]);
 
   useEffect(() => {
     for (const { provider } of connected) {
@@ -227,7 +235,7 @@ export function CreateAlias({
           Generate a random {option.provider.name} address
         </button>
       )}
-      <button className="primary" disabled={busy || !selected}>
+      <button ref={createButton} className="primary" disabled={busy || !ready}>
         {busy ? 'Creating…' : 'Create alias'}
       </button>
       {error && (

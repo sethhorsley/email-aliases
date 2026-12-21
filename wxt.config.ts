@@ -7,7 +7,8 @@ export default defineConfig({
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: {
     name: 'Email Aliases',
-    permissions: ['storage', 'activeTab'],
+    // clipboardWrite: copying a new alias still works when the provider is slow to answer.
+    permissions: ['storage', 'activeTab', 'clipboardWrite'],
     host_permissions: ['https://api.fastmail.com/*', 'https://app.simplelogin.io/*'],
   },
 });
