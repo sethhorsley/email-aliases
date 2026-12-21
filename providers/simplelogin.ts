@@ -25,6 +25,12 @@ export const toAlias = (a: SimpleLoginAlias): Alias => ({
   lastActivityAt: a.latest_activity ? a.latest_activity.timestamp * 1000 : undefined,
 });
 
+// For comparing with the cache: Chrome's storage hands objects back with their keys sorted.
+const canonical = (value: unknown) =>
+  JSON.stringify(value, (_, v) =>
+    v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v,
+  );
+
 export function createSimpleLoginClient(token: string, onResponse?: (status: number) => void) {
   // Rate limits (per user): /api/v2/aliases is 50/minute, with a fixed page size of 20.
   async function request(
@@ -92,7 +98,7 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
      * edits (e.g. toggled on SimpleLogin's site) need a full list without `cached`.
      */
     async list(onProgress?: (progress: string) => void, cached?: SimpleLoginAlias[]): Promise<SimpleLoginAlias[]> {
-      const cachedJson = new Map(cached?.map((a) => [a.id, JSON.stringify(a)]));
+      const cachedJson = new Map(cached?.map((a) => [a.id, canonical(a)]));
       const fresh: SimpleLoginAlias[] = [];
       for (let page = 0; ; page++) {
         const { aliases }: { aliases: SimpleLoginAlias[] } = await request(`/api/v2/aliases?page_id=${page}`, {}, onProgress);
@@ -100,7 +106,7 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
         onProgress?.(`Fetched ${fresh.length.toLocaleString()} aliases…`);
         if (aliases.length < 20) return fresh;
 
-        const unchanged = aliases.every((a) => !a.pinned && cachedJson.get(a.id) === JSON.stringify(a));
+        const unchanged = aliases.every((a) => !a.pinned && cachedJson.get(a.id) === canonical(a));
         if (cached && unchanged) {
           const seen = new Set(fresh.map((a) => a.id));
           return [...fresh, ...cached.filter((a) => !seen.has(a.id))];

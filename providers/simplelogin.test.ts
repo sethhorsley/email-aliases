@@ -109,6 +109,19 @@ test('incremental list stops at the first unchanged page and keeps the cached re
   expect(list.map((a) => a.id)).toEqual([99, ...cached.map((a) => a.id)]);
 });
 
+test('incremental list recognises unchanged aliases that Chrome storage gave back with sorted keys', async () => {
+  const activity = { latest_activity: { timestamp: 5, action: 'forward', contact: { name: null, email: 'x@y.z' } } };
+  const fresh = [...page(0, activity), ...page(20, activity), alias(40)];
+  const sorted = (v: any): any =>
+    v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v;
+  const fetchMock = mockFetch((url) => {
+    const p = Number(url.searchParams.get('page_id'));
+    return { aliases: fresh.slice(p * 20, p * 20 + 20) };
+  });
+  expect(await createSimpleLoginClient('key').list(undefined, fresh.map(sorted))).toHaveLength(41);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
 test('incremental list keeps going past pinned pages', async () => {
   const pinned = page(0, { pinned: true });
   const cached = [...pinned, ...page(20), alias(40)];
