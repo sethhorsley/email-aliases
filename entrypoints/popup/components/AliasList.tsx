@@ -9,7 +9,8 @@ const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'num
 
 // Only rows near the visible ones are drawn, so every row has the same height (also set on .alias-row in style.css).
 const ROW_HEIGHT = 52;
-const VISIBLE_ROWS = 11; // the 560px popup can't show more
+// 11 fill the 560px popup; a phone screen can be taller.
+const VISIBLE_ROWS = Math.max(11, Math.ceil(screen.height / ROW_HEIGHT));
 const EXTRA_ROWS = 8; // above and below, for fast scrolling and tabbing
 
 export function AliasList({

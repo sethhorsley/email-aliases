@@ -16,7 +16,7 @@ import {
   ComboboxSeparator,
 } from '@/components/ui/combobox';
 import type { AliasDomain } from '@/lib/types';
-import type { Connected, ProviderAlias } from '../types';
+import type { Connected } from '../types';
 
 type DomainOption = AliasDomain & { key: string; provider: Provider };
 
@@ -44,10 +44,11 @@ const domainKey = (provider: Provider, d: AliasDomain) => `${provider.id}:${d.su
 
 export function CreateAlias({
   connected,
-  onCreated,
+  onCreate,
 }: {
   connected: Connected[];
-  onCreated: (alias: ProviderAlias) => void;
+  /** Called as soon as creating starts, with the address to come. */
+  onCreate: (email: Promise<string>) => void;
 }) {
   const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
   const [hideShared, setHideShared] = useState<Record<string, boolean>>({});
@@ -145,44 +146,44 @@ export function CreateAlias({
   useEffect(() => setPrefix((p) => p.slice(0, maxLength)), [maxLength, prefix]);
 
   /** random: no prefix and no chosen domain, so the provider generates the whole address. */
-  async function create(e: FormEvent | null, random = false) {
+  function create(e: FormEvent | null, random = false) {
     e?.preventDefault();
     if (!option) return;
     setBusy(true);
     setError('');
-    try {
-      const { provider, key } = option;
-      const connection = connected.find((c) => c.provider === provider)!;
-      const { token } = connection;
-      let domain = option.value;
-      if (!random && isStale(domains[provider.id])) {
-        // Its signature may have expired; use the same domain from a fresh list.
-        const fresh = (await fetchDomains(connection)).domains.find((d) => domainKey(provider, d) === key);
-        if (!fresh) throw new Error(`${suffixOf(option)} is no longer available in ${provider.name}`);
-        domain = fresh.value;
-      }
-      const raw = await provider.createClient!(token).create({
-        prefix: random || !prefix ? undefined : prefix + randomOf(option),
-        domain: random ? undefined : domain || undefined,
-        // Site goes in forDomain only; Fastmail's docs say description is for user-written text.
-        forDomain: origin,
-      });
-      const cache = await provider.aliases.getValue();
-      await provider.aliases.setValue({ ...cache, raw: [raw, ...cache.raw] });
-      const alias = provider.toAlias!(raw);
-      if (!option.value) {
-        const used = alias.email.split('@')[1]!;
-        await provider.lastDomain.setValue(used);
-        setLastDomains((prev) => ({ ...prev, [provider.id]: used }));
-      }
-      if (!random) setPrefix('');
-      setEndings({}); // fresh characters for the next one
-      onCreated({ ...alias, provider });
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
+    const email = createAlias(option, random);
+    onCreate(email);
+    email.catch((err: Error) => setError(err.message)).finally(() => setBusy(false));
+  }
+
+  async function createAlias(option: DomainOption, random: boolean): Promise<string> {
+    const { provider, key } = option;
+    const connection = connected.find((c) => c.provider === provider)!;
+    const { token } = connection;
+    let domain = option.value;
+    if (!random && isStale(domains[provider.id])) {
+      // Its signature may have expired; use the same domain from a fresh list.
+      const fresh = (await fetchDomains(connection)).domains.find((d) => domainKey(provider, d) === key);
+      if (!fresh) throw new Error(`${suffixOf(option)} is no longer available in ${provider.name}`);
+      domain = fresh.value;
     }
+    const raw = await provider.createClient!(token).create({
+      prefix: random || !prefix ? undefined : prefix + randomOf(option),
+      domain: random ? undefined : domain || undefined,
+      // Site goes in forDomain only; Fastmail's docs say description is for user-written text.
+      forDomain: origin,
+    });
+    const cache = await provider.aliases.getValue();
+    await provider.aliases.setValue({ ...cache, raw: [raw, ...cache.raw] });
+    const alias = provider.toAlias!(raw);
+    if (!option.value) {
+      const used = alias.email.split('@')[1]!;
+      await provider.lastDomain.setValue(used);
+      setLastDomains((prev) => ({ ...prev, [provider.id]: used }));
+    }
+    if (!random) setPrefix('');
+    setEndings({}); // fresh characters for the next one
+    return alias.email;
   }
 
   const site = origin ? siteName(new URL(origin).hostname).slice(0, maxLength) : '';

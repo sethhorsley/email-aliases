@@ -59,6 +59,17 @@ body {
   padding-bottom: 0;
 }
 
+/* Phones: fill the screen. By device size, because a desktop popup's own width is just as small. */
+@media (max-device-width: 600px) {
+  body {
+    width: 100%;
+  }
+
+  .page.home {
+    height: 100dvh;
+  }
+}
+
 .app-header {
   position: sticky;
   top: 0;

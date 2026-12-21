@@ -65,12 +65,20 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
     ? aliases.filter((a) => [a.email, a.description, a.forDomain].some((field) => field.toLowerCase().includes(q)))
     : aliases;
 
-  async function copy(email: string) {
+  /** Call it straight from the click, with a promise if the address isn't known yet: Safari refuses to copy later. */
+  async function copy(email: string | Promise<string>) {
+    const text = Promise.resolve(email);
     try {
-      await navigator.clipboard.writeText(email);
-      setStatus(`Copied ${email}`);
+      const blob = text.then((t) => new Blob([t], { type: 'text/plain' }));
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+      setStatus(`Copied ${await text}`);
     } catch {
-      setStatus(`Couldn't copy ${email}`);
+      const known = await text.catch(() => ''); // '' when creating failed; the form shows that error
+      if (!known) return;
+      await navigator.clipboard.writeText(known).then(
+        () => setStatus(`Copied ${known}`),
+        () => setStatus(`Couldn't copy ${known}`),
+      );
     }
   }
 
@@ -97,7 +105,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           </>
         }
       />
-      <CreateAlias connected={connected} onCreated={(alias) => copy(alias.email)} />
+      <CreateAlias connected={connected} onCreate={copy} />
       {errors.map((e) => (
         <p className="alert" role="alert" key={e}>
           {e}
