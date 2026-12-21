@@ -71,6 +71,8 @@ export function summarizeRequests(log: RequestLog, now = Date.now()) {
 type ProviderDef<Raw> = {
   id: string;
   name: string;
+  /** Provider's own favicon, bundled in public/providers/. */
+  icon: string;
   tokenHelp: string;
   tokenUrl?: string;
   /** Undefined until the provider is implemented. */
@@ -100,6 +102,7 @@ export type Provider = ReturnType<typeof provider>;
 export const PROVIDERS: Provider[] = [
   provider({
     id: 'fastmail',
+    icon: '/providers/fastmail.svg',
     name: 'Fastmail',
     // Fastmail doesn't grant the Masked Email scope to self-registered OAuth clients, so OAuth
     // needs a manual partner registration (partnerships@fastmailteam.com).
@@ -110,6 +113,7 @@ export const PROVIDERS: Provider[] = [
   }),
   provider({
     id: 'simplelogin',
+    icon: '/providers/simplelogin.png',
     name: 'SimpleLogin',
     tokenHelp: 'Create one in SimpleLogin under API Keys.',
     tokenUrl: 'https://app.simplelogin.io/dashboard/api_key',
@@ -118,6 +122,7 @@ export const PROVIDERS: Provider[] = [
   }),
   provider({
     id: 'forwardemail',
+    icon: '/providers/forwardemail.svg',
     name: 'Forward Email',
     tokenHelp: 'Create one in Forward Email under My Account → Security.',
   }),

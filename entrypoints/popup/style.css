@@ -11,9 +11,6 @@
   --danger: #dc2626;
   --danger-bg: #fef2f2;
   --radius: 8px;
-  --fastmail: #0067b9;
-  --simplelogin: #be185d;
-  --forwardemail: #15803d;
 
   color-scheme: light dark;
   color: var(--text);
@@ -33,9 +30,6 @@
     --accent-text: #111214;
     --danger: #f87171;
     --danger-bg: #2a1515;
-    --fastmail: #60a5fa;
-    --simplelogin: #f472b6;
-    --forwardemail: #4ade80;
   }
 }
 
@@ -430,17 +424,8 @@ label {
   background: color-mix(in srgb, var(--badge, var(--muted)) 14%, transparent);
 }
 
-.badge-fastmail {
-  --badge: var(--fastmail);
-}
 
-.badge-simplelogin {
-  --badge: var(--simplelogin);
-}
 
-.badge-forwardemail {
-  --badge: var(--forwardemail);
-}
 
 /* The right column turns into an edit button on hover. */
 .alias-open {
@@ -828,4 +813,16 @@ textarea:focus {
 .facts dd {
   margin: 0;
   min-width: 0;
+}
+
+.provider-icon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* Line the description up under the email, past the icon. */
+.alias-meta {
+  padding-left: 19px;
 }

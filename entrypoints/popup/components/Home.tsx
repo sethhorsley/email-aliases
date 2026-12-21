@@ -98,13 +98,13 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
             </button>
             <button className="alias" onClick={() => copy(opened.email)} aria-label={`Copy ${opened.email}`} title="Click to copy">
               <span className="alias-email item-email">
+                <img className="provider-icon" src={opened.provider.icon} alt={opened.provider.name} />
                 <span>{opened.email}</span>
                 <CopyIcon />
               </span>
             </button>
           </div>
           <div className="item-badges">
-            <span className={`badge badge-${opened.provider.id}`}>{opened.provider.name}</span>
             <span className={`badge badge-state-${opened.deleted ? 'deleted' : opened.enabled ? 'enabled' : 'disabled'}`}>
               {opened.deleted ? 'Deleted' : opened.enabled ? 'Enabled' : 'Disabled'}
             </span>
@@ -150,6 +150,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
             <button className="alias" onClick={() => copy(a.email)} aria-label={`Copy ${a.email}`} title="Click to copy">
               <span className="alias-main">
                 <span className="alias-email">
+                  <img className="provider-icon" src={a.provider.icon} alt={a.provider.name} title={a.provider.name} />
                   <span className="truncate">{a.email}</span>
                   <CopyIcon />
                 </span>
@@ -163,7 +164,6 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
                 ) : (
                   !a.enabled && <span className="badge">Disabled</span>
                 )}
-                {connected.length > 1 && <span className={`badge badge-${a.provider.id}`}>{a.provider.name}</span>}
                 {a.createdAt > 0 && (
                   <time dateTime={new Date(a.createdAt).toISOString()}>
                     {new Date(a.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
