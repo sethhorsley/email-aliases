@@ -865,3 +865,23 @@ button.small {
   width: 12px;
   height: 12px;
 }
+
+.create-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.create-actions .primary {
+  flex: 1;
+}
+
+.create-actions button:not(.primary) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.create-actions svg {
+  width: 14px;
+  height: 14px;
+}
