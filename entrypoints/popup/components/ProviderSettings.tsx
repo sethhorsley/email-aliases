@@ -78,6 +78,8 @@ export function ProviderSettings({
     await provider.aliases.removeValue();
     await provider.domains.removeValue();
     await provider.requests.removeValue();
+    await provider.lastDomain.removeValue();
+    await provider.refreshStatus.removeValue();
     await provider.addRandom.removeValue();
     await provider.hideShared.removeValue();
     await provider.token.setValue(null);

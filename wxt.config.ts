@@ -5,10 +5,23 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   vite: () => ({ plugins: [tailwindcss()] }),
-  manifest: {
+  manifest: ({ browser }) => ({
     name: 'Email Aliases',
+    homepage_url: 'https://github.com/sethhorsley/email-aliases',
     // clipboardWrite: copying a new alias still works when the provider is slow to answer.
     permissions: ['storage', 'activeTab', 'clipboardWrite'],
     host_permissions: ['https://api.fastmail.com/*', 'https://app.simplelogin.io/*', 'https://api.forwardemail.net/*'],
-  },
+    ...(browser === 'firefox' && {
+      browser_specific_settings: {
+        gecko: {
+          // Permanent: Firefox treats a different ID as a different extension.
+          id: 'email-aliases@sethhorsley',
+          // First version that shows data_collection_permissions when installing.
+          strict_min_version: '140.0',
+          // Sent only to the user's own alias provider: the API key, and the current site when creating an alias.
+          data_collection_permissions: { required: ['authenticationInfo', 'browsingActivity'] },
+        },
+      },
+    }),
+  }),
 });
