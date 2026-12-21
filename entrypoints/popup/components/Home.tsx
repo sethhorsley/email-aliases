@@ -1,6 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { useEffect, useState } from 'react';
-import { cachedAliases, type AliasCache } from '@/lib/providers';
+import { cachedAliases } from '@/lib/providers';
 import { requestRefresh } from '@/lib/refresh';
 import { SORTS, type SortKey } from '@/lib/sort';
 import type { Alias } from '@/lib/types';
@@ -14,7 +14,8 @@ import { BackIcon, CopyIcon, EditIcon, ExternalIcon, SearchIcon, SettingsIcon } 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
 export function Home({ connected, onSettings }: { connected: Connected[]; onSettings: () => void }) {
-  const [byProvider, setByProvider] = useState<Record<string, Alias[]>>({});
+  /** Undefined until every provider's cache is read. */
+  const [byProvider, setByProvider] = useState<Record<string, Alias[]>>();
   const [errors, setErrors] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [status, setStatus] = useState('');
@@ -22,17 +23,22 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>('newest');
 
-  useEffect(() => {
-    homeSort.getValue().then(setSort);
-  }, []);
-
   // Show the cache and follow it; the background refresh writes fresh lists into it.
   useEffect(() => {
-    const unwatch = connected.map(({ provider }) => {
-      const show = (cache: AliasCache) =>
-        setByProvider((prev) => ({ ...prev, [provider.id]: cachedAliases(provider, cache) }));
-      provider.aliases.getValue().then(show);
-      return provider.aliases.watch(show);
+    const updates: Record<string, Alias[]> = {}; // changes since opening; newer than the first read
+    const unwatch = connected.map(({ provider }) =>
+      provider.aliases.watch((cache) => {
+        updates[provider.id] = cachedAliases(provider, cache);
+        setByProvider((prev) => prev && { ...prev, ...updates });
+      }),
+    );
+    // All at once, with the saved sort, so the list is drawn once instead of filling in and reshuffling.
+    Promise.all([
+      homeSort.getValue(),
+      Promise.all(connected.map(async ({ provider }) => [provider.id, cachedAliases(provider, await provider.aliases.getValue())] as const)),
+    ]).then(([savedSort, entries]) => {
+      setSort(savedSort);
+      setByProvider({ ...Object.fromEntries(entries), ...updates });
     });
     setErrors([]);
     setRefreshing(true);
@@ -47,7 +53,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
 
   // All providers interleaved in one list.
   const aliases: ProviderAlias[] = connected
-    .flatMap(({ provider }) => (byProvider[provider.id] ?? []).map((a) => ({ ...a, provider })))
+    .flatMap(({ provider }) => (byProvider?.[provider.id] ?? []).map((a) => ({ ...a, provider })))
     // Soft-deleted ones stay cached; they're managed under the provider's settings.
     .filter((a) => !a.deleted)
     .sort(SORTS[sort].compare);
@@ -140,7 +146,7 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${aliases.length.toLocaleString()} aliases`}
+            placeholder={byProvider ? `Search ${aliases.length.toLocaleString()} aliases` : 'Search aliases'}
             aria-label="Search aliases"
           />
         </label>
