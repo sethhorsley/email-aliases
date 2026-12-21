@@ -115,8 +115,12 @@ export function AliasDetail({
             <dd>{fullDate(a.createdAt)}</dd>
           </>
         )}
-        <dt>Last email</dt>
-        <dd>{a.lastActivityAt ? fullDate(a.lastActivityAt) : 'Never'}</dd>
+        {a.lastActivityAt !== null && (
+          <>
+            <dt>Last email</dt>
+            <dd>{a.lastActivityAt ? fullDate(a.lastActivityAt) : 'Never'}</dd>
+          </>
+        )}
       </dl>
 
       <div className="stack">

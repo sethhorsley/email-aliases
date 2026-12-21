@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import * as fastmail from '@/providers/fastmail';
+import * as forwardemail from '@/providers/forwardemail';
 import * as simplelogin from '@/providers/simplelogin';
 import type { Alias, AliasDomain, CreateAliasInput, Stat } from './types';
 
@@ -126,7 +127,10 @@ export const PROVIDERS: Provider[] = [
     id: 'forwardemail',
     icon: '/providers/forwardemail.svg',
     name: 'Forward Email',
-    tokenHelp: 'Create one in Forward Email under My Account → Security.',
+    tokenHelp: 'Create one in Forward Email under My Account → Security. Only domains on a paid plan have aliases in its API.',
+    tokenUrl: 'https://forwardemail.net/my-account/security',
+    createClient: forwardemail.createForwardEmailClient,
+    toAlias: forwardemail.toAlias,
   }),
 ];
 

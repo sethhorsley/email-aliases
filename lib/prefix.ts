@@ -25,3 +25,12 @@ export function randomPrefix(length = 8): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   return Array.from(crypto.getRandomValues(new Uint8Array(length)), (n) => chars[n % chars.length]).join('');
 }
+
+/** The popup passes an origin; provider notes and queries want a bare hostname. */
+export const hostnameOf = (forDomain?: string) => {
+  try {
+    return forDomain ? new URL(forDomain).hostname : '';
+  } catch {
+    return forDomain ?? '';
+  }
+};

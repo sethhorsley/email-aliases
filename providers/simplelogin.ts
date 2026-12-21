@@ -1,3 +1,4 @@
+import { hostnameOf } from '@/lib/prefix';
 import type { Alias, AliasDomain, CreateAliasInput, Stat } from '@/lib/types';
 
 // API docs: https://github.com/simple-login/app/blob/master/docs/api.md
@@ -23,15 +24,6 @@ export const toAlias = (a: SimpleLoginAlias): Alias => ({
   createdAt: a.creation_timestamp * 1000,
   lastActivityAt: a.latest_activity ? a.latest_activity.timestamp * 1000 : undefined,
 });
-
-// SimpleLogin wants a bare hostname; the popup passes an origin.
-const hostnameOf = (forDomain?: string) => {
-  try {
-    return forDomain ? new URL(forDomain).hostname : '';
-  } catch {
-    return forDomain ?? '';
-  }
-};
 
 export function createSimpleLoginClient(token: string, onResponse?: (status: number) => void) {
   // Rate limits (per user): /api/v2/aliases is 50/minute, with a fixed page size of 20.

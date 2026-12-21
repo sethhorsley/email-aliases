@@ -9,6 +9,6 @@ export default defineConfig({
     name: 'Email Aliases',
     // clipboardWrite: copying a new alias still works when the provider is slow to answer.
     permissions: ['storage', 'activeTab', 'clipboardWrite'],
-    host_permissions: ['https://api.fastmail.com/*', 'https://app.simplelogin.io/*'],
+    host_permissions: ['https://api.fastmail.com/*', 'https://app.simplelogin.io/*', 'https://api.forwardemail.net/*'],
   },
 });
