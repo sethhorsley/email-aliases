@@ -55,6 +55,7 @@ export function CreateAlias({
   const [options, setOptions] = useState<DomainOption[]>([]);
   const [selected, setSelected] = useState('');
   const [prefix, setPrefix] = useState('');
+  /** Text typed in the open domain list; null while it's closed. */
   const [query, setQuery] = useState<string | null>(null);
   const [origin, setOrigin] = useState('');
   const [error, setError] = useState('');
@@ -83,6 +84,7 @@ export function CreateAlias({
   }, [connected]);
 
   const option = options.find((o) => o.key === selected);
+  const selectedSuffix = option ? suffixOf(option) : '';
   const maxLength = option ? maxPrefixLength(suffixOf(option)) : 64;
   // A long site name, or switching to a longer domain, can't push the address past the limit.
   useEffect(() => setPrefix((p) => p.slice(0, maxLength)), [maxLength, prefix]);
@@ -167,17 +169,23 @@ export function CreateAlias({
           }}
           itemToStringLabel={(o: DomainOption) => suffixOf(o)}
           isItemEqualToValue={(a: DomainOption, b: DomainOption) => a.key === b.key}
-          // Typed filter text goes away on close, so the box always shows the selected domain.
-          inputValue={query ?? (option ? suffixOf(option) : '')}
-          onInputValueChange={setQuery}
-          onOpenChange={(open) => !open && setQuery(null)}
+          // Open: an empty search box. Closed: the selected domain.
+          inputValue={query ?? selectedSuffix}
+          onInputValueChange={(text, { reason }) => {
+            // Typing while closed opens the list; search for what was typed, not the domain plus it.
+            if (reason === 'input-change') setQuery(query === null ? text.replace(selectedSuffix, '') : text);
+          }}
+          onOpenChange={(open, { reason }) => {
+            if (!open) setQuery(null);
+            else if (reason !== 'input-change') setQuery('');
+          }}
           autoHighlight
         >
           <ComboboxInput
             className="suffix-combobox"
             // Inputs can't size to their text in every browser (no field-sizing in Firefox), so size it here.
             style={{ width: `calc(${option ? suffixOf(option).length : 8}ch + 28px)` }}
-            placeholder={options.length ? 'Domain' : 'Loading…'}
+            placeholder={options.length ? 'Search…' : 'Loading…'}
             aria-label="Suffix"
             title={option && suffixOf(option)}
           />
