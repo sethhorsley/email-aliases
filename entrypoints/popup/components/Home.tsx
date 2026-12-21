@@ -8,8 +8,9 @@ import type { Connected, ProviderAlias } from '../types';
 import { CreateAlias } from './CreateAlias';
 import { openInProvider } from '@/lib/actions';
 import { AliasDetail } from './AliasDetail';
+import { AliasList, keyOf } from './AliasList';
 import { Header } from './Header';
-import { BackIcon, CopyIcon, EditIcon, ExternalIcon, SearchIcon, SettingsIcon } from './icons';
+import { BackIcon, CopyIcon, ExternalIcon, SearchIcon, SettingsIcon } from './icons';
 
 const homeSort = storage.defineItem<SortKey>('local:home_sort', { fallback: 'newest' });
 
@@ -73,7 +74,6 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
     }
   }
 
-  const keyOf = (a: ProviderAlias) => `${a.provider.id}:${a.id}`;
   const tokenOf = (a: ProviderAlias) => connected.find((c) => c.provider === a.provider)!.token;
 
   const opened = openKey ? aliases.find((x) => keyOf(x) === openKey) : undefined;
@@ -167,39 +167,13 @@ export function Home({ connected, onSettings }: { connected: Connected[]; onSett
           ))}
         </select>
       </div>
-      <ul className="alias-list" hidden={!!opened}>
-        {q && shown.length === 0 && <li className="empty">No aliases match “{query}”.</li>}
-        {shown.map((a) => (
-          <li key={keyOf(a)} className={a.enabled ? 'alias-row' : 'alias-row is-disabled'}>
-            <div className="alias-line">
-            {/* Left: copy. Right: badges/date, which turn into an Edit button on hover. */}
-            <button className="alias" onClick={() => copy(a.email)} aria-label={`Copy ${a.email}`} title="Click to copy">
-              <span className="alias-main">
-                <span className="alias-email">
-                  <img className="provider-icon" src={a.provider.icon} alt={a.provider.name} title={a.provider.name} />
-                  <span className="truncate">{a.email}</span>
-                  <CopyIcon />
-                </span>
-                <span className="alias-meta truncate">{a.description || a.forDomain || 'No description'}</span>
-              </span>
-            </button>
-            <button className="alias-open" onClick={() => setOpenKey(keyOf(a))} aria-label={`View ${a.email}`} title="View and edit">
-              <span className="edit-hint">
-                <EditIcon />
-                View
-              </span>
-              <span className="alias-side">
-                {a.createdAt > 0 && (
-                  <time dateTime={new Date(a.createdAt).toISOString()}>
-                    {new Date(a.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                  </time>
-                )}
-              </span>
-            </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <AliasList
+        aliases={shown}
+        hidden={!!opened}
+        empty={q && `No aliases match “${query}”.`}
+        onCopy={copy}
+        onOpen={(a) => setOpenKey(keyOf(a))}
+      />
       {status && (
         <div className="toast" role="status">
           {status}

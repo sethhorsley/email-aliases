@@ -460,6 +460,8 @@ label {
 }
 
 .alias-row {
+  height: 52px; /* ROW_HEIGHT in AliasList.tsx */
+  overflow: hidden;
   border-radius: var(--radius);
 }
 
@@ -560,6 +562,7 @@ label {
 /* ---------- row actions */
 
 .alias-line {
+  height: 100%;
   display: flex;
   align-items: center;
   gap: 2px;
