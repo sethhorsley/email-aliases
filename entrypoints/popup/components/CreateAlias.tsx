@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Provider } from '@/lib/providers';
+import { maxPrefixLength, siteName } from '@/lib/prefix';
 import type { AliasDomain } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 
@@ -11,7 +12,6 @@ async function activeTabOrigin() {
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
-const hostOf = (origin: string) => (origin ? new URL(origin).hostname.replace(/^www\./, '') : '');
 
 // SimpleLogin's signed suffixes are valid for 10 minutes; reload a little before that.
 const DOMAINS_TTL_MS = 9 * 60_000;
@@ -49,7 +49,7 @@ export function CreateAlias({
     activeTabOrigin().then((o) => {
       setOrigin(o);
       // Prefill with the site's host unless the user already started typing.
-      setPrefix((p) => p || hostOf(o));
+      setPrefix((p) => p || (o ? siteName(new URL(o).hostname) : ''));
     });
     const loadDomains = () =>
       Promise.allSettled(connected.map(domainsFor)).then((results) => {
@@ -63,6 +63,9 @@ export function CreateAlias({
   }, [connected]);
 
   const option = options.find((o) => o.key === selected);
+  const maxLength = option ? maxPrefixLength(suffixOf(option)) : 64;
+  // A long site name, or switching to a longer domain, can't push the address past the limit.
+  useEffect(() => setPrefix((p) => p.slice(0, maxLength)), [maxLength, prefix]);
 
   async function create(e: FormEvent) {
     e.preventDefault();
@@ -101,10 +104,11 @@ export function CreateAlias({
       <div className="address-field">
         <input
           value={prefix}
-          onChange={(e) => setPrefix(e.target.value.toLowerCase())}
+          onChange={(e) => setPrefix(e.target.value.toLowerCase().slice(0, maxLength))}
+          maxLength={maxLength}
           placeholder="prefix"
           aria-label="Alias prefix"
-          pattern="[a-z0-9._-]{0,64}"
+          pattern={`[a-z0-9._-]{0,${maxLength}}`}
           // A chosen domain needs a prefix; without one, SimpleLogin makes a random alias elsewhere.
           required={!!option?.value}
         />
