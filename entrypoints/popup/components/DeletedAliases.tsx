@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { deleteAlias } from '@/lib/actions';
+import { deleteAlias, setAliasEnabled } from '@/lib/actions';
 import { cachedAliases, type AliasCache, type Provider } from '@/lib/providers';
 import type { Alias } from '@/lib/types';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -10,6 +10,21 @@ const destroyable = (a: Alias) => !a.lastActivityAt;
 /** Soft-deleted aliases (hidden from the home list), for providers that keep them (Fastmail). */
 export function DeletedAliases({ provider, token, cache }: { provider: Provider; token: string; cache: AliasCache }) {
   const [confirm, setConfirm] = useState<{ targets: Alias[]; busy?: boolean; error?: string } | null>(null);
+  const [restoring, setRestoring] = useState<string | null>(null);
+  const [error, setError] = useState('');
+
+  // Restore = enable again; it goes back to the alias list.
+  async function restore(a: Alias) {
+    setRestoring(a.id);
+    setError('');
+    try {
+      await setAliasEnabled(provider, token, a.id, true);
+    } catch (e) {
+      setError(`${a.email}: ${(e as Error).message}`);
+    } finally {
+      setRestoring(null);
+    }
+  }
   const deleted = cachedAliases(provider, cache)
     .filter((a) => a.deleted)
     .sort((a, b) => b.createdAt - a.createdAt);
@@ -35,6 +50,11 @@ export function DeletedAliases({ provider, token, cache }: { provider: Provider;
           ? 'None. Deleting an alias here bounces its mail but keeps it until you delete it permanently.'
           : `${deleted.length.toLocaleString()} deleted. Mail to them bounces. Hidden from the alias list.`}
       </p>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
       {deleted.length > 0 && (
         <>
           <ul className="deleted-list">
@@ -44,6 +64,9 @@ export function DeletedAliases({ provider, token, cache }: { provider: Provider;
                   <span className="truncate">{a.email}</span>
                   <small className="truncate">{a.description || a.forDomain || 'No description'}</small>
                 </span>
+                <button className="small" disabled={restoring === a.id} onClick={() => restore(a)} title="Restore and enable">
+                  {restoring === a.id ? 'Restoring…' : 'Restore'}
+                </button>
                 <button
                   className="danger small"
                   disabled={!destroyable(a)}
@@ -55,9 +78,11 @@ export function DeletedAliases({ provider, token, cache }: { provider: Provider;
               </li>
             ))}
           </ul>
-          <button className="danger" disabled={eligible.length === 0} onClick={() => setConfirm({ targets: eligible })}>
-            Delete {eligible.length === deleted.length ? 'all' : `${eligible.length} of ${deleted.length}`} permanently
-          </button>
+          {eligible.length > 0 && (
+            <button className="danger" onClick={() => setConfirm({ targets: eligible })}>
+              Delete {eligible.length === deleted.length ? 'all' : `${eligible.length} of ${deleted.length}`} permanently
+            </button>
+          )}
           {eligible.length < deleted.length && (
             <p className="muted deleted-note">
               <small>Addresses that ever received mail can't be permanently deleted in {provider.name}.</small>

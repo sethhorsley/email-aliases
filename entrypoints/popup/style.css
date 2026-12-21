@@ -818,7 +818,7 @@ textarea:focus {
 .deleted-list li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 6px 0;
   border-top: 1px solid var(--border);
 }
