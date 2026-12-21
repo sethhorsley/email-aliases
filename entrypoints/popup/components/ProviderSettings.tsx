@@ -23,11 +23,13 @@ export function ProviderSettings({
   const [cache, setCache] = useState<AliasCache | null>(null);
   const [status, setStatus] = useState<RefreshStatus>({ state: 'idle' });
   const [requestLog, setRequestLog] = useState<RequestLog>([]);
+  const [addRandom, setAddRandom] = useState<boolean>(); // undefined until loaded
 
   useEffect(() => {
     provider.aliases.getValue().then(setCache);
     provider.refreshStatus.getValue().then(setStatus);
     provider.requests.getValue().then(setRequestLog);
+    provider.addRandom.getValue().then(setAddRandom);
     const unwatch = [
       provider.aliases.watch(setCache),
       provider.refreshStatus.watch(setStatus),
@@ -75,6 +77,7 @@ export function ProviderSettings({
     if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
     await provider.aliases.removeValue();
     await provider.requests.removeValue();
+    await provider.addRandom.removeValue();
     await provider.token.setValue(null);
     onRemoved();
   }
@@ -129,6 +132,26 @@ export function ProviderSettings({
         <p role={check.ok ? 'status' : 'alert'} className={check.ok ? 'muted' : 'alert'}>
           {check.message}
         </p>
+      )}
+      {savedToken && provider.canAddRandom && addRandom !== undefined && (
+        <section>
+          <h2>New aliases</h2>
+          <label className="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={addRandom}
+              onChange={(e) => {
+                setAddRandom(e.target.checked);
+                provider.addRandom.setValue(e.target.checked);
+              }}
+            />
+            <span className="switch-text">
+              <strong>Add random characters</strong>
+              <small>stripe.x7k2p@… instead of stripe@…, so addresses are harder to guess</small>
+            </span>
+          </label>
+        </section>
       )}
       {savedToken && cache && (
         <section>

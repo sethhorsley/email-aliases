@@ -18,7 +18,16 @@ import {
 import type { AliasDomain } from '@/lib/types';
 import type { Connected, ProviderAlias } from '../types';
 
-type DomainOption = AliasDomain & { key: string; provider: Provider; token: string };
+type DomainOption = AliasDomain & {
+  key: string;
+  provider: Provider;
+  token: string;
+  /** Added to the end of the prefix, e.g. ".x7k2p", when the provider's addRandom setting is on. */
+  random: string;
+};
+
+// Same shape as SimpleLogin's and Fastmail's.
+const randomEnding = () => `.${randomPrefix(5)}`;
 
 async function activeTabOrigin() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -39,7 +48,8 @@ const DOMAINS_TTL_MS = 9 * 60_000;
 async function domainsFor({ provider, token }: Connected): Promise<DomainOption[]> {
   const client = provider.createClient!(token);
   const domains: AliasDomain[] = client.domains ? await client.domains() : [{ value: '', suffix: '' }];
-  return domains.map((d, i) => ({ ...d, key: `${provider.id}:${i}`, provider, token }));
+  const addRandom = !!provider.canAddRandom && (await provider.addRandom.getValue());
+  return domains.map((d, i) => ({ ...d, key: `${provider.id}:${i}`, provider, token, random: addRandom ? randomEnding() : '' }));
 }
 
 export function CreateAlias({
@@ -51,7 +61,7 @@ export function CreateAlias({
 }) {
   const [lastDomains, setLastDomains] = useState<Record<string, string>>({});
   // Fastmail adds "." + random characters, like "grafana.xkxzp@statecert.com".
-  const suffixOf = (o: DomainOption) => o.suffix || `.xxxxx@${lastDomains[o.provider.id] ?? `(${o.provider.name} domain)`}`;
+  const suffixOf = (o: DomainOption) => (o.suffix && o.random + o.suffix) || `.xxxxx@${lastDomains[o.provider.id] ?? `(${o.provider.name} domain)`}`;
   const [options, setOptions] = useState<DomainOption[]>([]);
   const [selected, setSelected] = useState('');
   const [prefix, setPrefix] = useState('');
@@ -106,7 +116,7 @@ export function CreateAlias({
     setError('');
     try {
       const raw = await provider.createClient!(token).create({
-        prefix: random ? undefined : prefix || undefined,
+        prefix: random || !prefix ? undefined : prefix + option.random,
         domain: random ? undefined : option.value || undefined,
         // Site goes in forDomain only; Fastmail's docs say description is for user-written text.
         forDomain: origin,
@@ -120,6 +130,8 @@ export function CreateAlias({
         setLastDomains((prev) => ({ ...prev, [provider.id]: domain }));
       }
       if (!random) setPrefix('');
+      // Fresh characters for the next one.
+      setOptions((prev) => prev.map((o) => (o.random ? { ...o, random: randomEnding() } : o)));
       onCreated({ ...alias, provider });
     } catch (err) {
       setError((err as Error).message);

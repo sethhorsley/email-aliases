@@ -83,6 +83,8 @@ type ProviderDef<Raw> = {
   toAlias?: (raw: Raw) => Alias;
   /** How the provider will rewrite a typed prefix, for the "about to create" preview. */
   normalizePrefix?: (prefix: string) => string;
+  /** Adds no random characters itself, so offer a setting for the extension to add them. */
+  canAddRandom?: boolean;
 };
 
 const provider = <Raw>(def: ProviderDef<Raw>) => {
@@ -95,6 +97,8 @@ const provider = <Raw>(def: ProviderDef<Raw>) => {
     aliases: aliasCache(def.id),
     refreshStatus: refreshStatus(def.id),
     requests,
+    /** Setting for canAddRandom providers: end new prefixes with "." and random characters. */
+    addRandom: storage.defineItem<boolean>(`sync:${def.id}_add_random`, { fallback: false }),
     /** For providers that pick the domain themselves (Fastmail): the one their last create used. */
     lastDomain: storage.defineItem<string | null>(`local:${def.id}_last_domain`, { fallback: null }),
   };
@@ -131,6 +135,7 @@ export const PROVIDERS: Provider[] = [
     tokenUrl: 'https://forwardemail.net/my-account/security',
     createClient: forwardemail.createForwardEmailClient,
     toAlias: forwardemail.toAlias,
+    canAddRandom: true,
   }),
 ];
 
