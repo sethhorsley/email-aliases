@@ -1,3 +1,4 @@
+import { storage } from 'wxt/utils/storage';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Provider } from '@/lib/providers';
 import { maxPrefixLength, randomPrefix, siteName } from '@/lib/prefix';
@@ -13,6 +14,9 @@ async function activeTabOrigin() {
   return url?.protocol.startsWith('http') ? url.origin : '';
 }
 
+
+// ponytail: keyed by position in the dropdown, so it drifts if a provider's domain list changes order.
+const lastSelected = storage.defineItem<string>('local:last_selected_domain', { fallback: '' });
 
 // SimpleLogin's signed suffixes are valid for 10 minutes; reload a little before that.
 const DOMAINS_TTL_MS = 9 * 60_000;
@@ -56,7 +60,9 @@ export function CreateAlias({
       Promise.allSettled(connected.map(domainsFor)).then((results) => {
         const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
         setOptions(all);
-        setSelected((current) => (all.some((o) => o.key === current) ? current : all[0]?.key || ''));
+        lastSelected.getValue().then((saved) =>
+          setSelected((current) => [current, saved].find((k) => all.some((o) => o.key === k)) ?? all[0]?.key ?? ''),
+        );
       });
     loadDomains();
     const timer = setInterval(loadDomains, DOMAINS_TTL_MS);
@@ -135,7 +141,10 @@ export function CreateAlias({
         >
           <ShuffleIcon />
         </button>
-        <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Suffix" title={option && suffixOf(option)}>
+        <select value={selected} onChange={(e) => {
+            setSelected(e.target.value);
+            lastSelected.setValue(e.target.value);
+          }} aria-label="Suffix" title={option && suffixOf(option)}>
           {options.length === 0 && <option value="">Loading…</option>}
           {/* One optgroup per provider + group (optgroups can't nest), in the provider's own order. */}
           {[...new Set(options.map((o) => (o.group ? `${o.provider.name} · ${o.group}` : o.provider.name)))].map((label) => (

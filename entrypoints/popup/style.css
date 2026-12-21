@@ -260,6 +260,7 @@ label {
 /* prefix @ domain, styled as one field */
 .address-field {
   display: flex;
+  min-width: 0;
   align-items: center;
   height: 36px;
   background: var(--bg);
@@ -282,11 +283,15 @@ label {
 
 .address-field input {
   flex: 1;
+  min-width: 0;
 }
 
 .address-field select {
-  flex: 0 0 58%;
-  width: 58%;
+  /* As wide as the chosen suffix; browsers without field-sizing use the widest option. */
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 60%;
+  field-sizing: content;
   padding-left: 0;
   color: var(--muted);
 }
