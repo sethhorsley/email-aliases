@@ -1,6 +1,6 @@
 {
   "name": "email-aliases",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Create email aliases with Fastmail, SimpleLogin, or Forward Email",
   "type": "module",
@@ -9,6 +9,7 @@
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
+    "build:safari": "wxt build -b safari",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",

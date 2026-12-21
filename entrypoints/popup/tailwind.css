@@ -60,6 +60,16 @@
   background: transparent;
 }
 
+/* Phones and tablets: iOS zooms in on fields with text under 16px. Unlayered, for the same reason. */
+@media (hover: none) and (pointer: coarse) {
+  input,
+  select,
+  textarea,
+  .suffix-combobox {
+    font-size: 16px !important;
+  }
+}
+
 .suffix-combobox button {
   height: auto;
   background: transparent;

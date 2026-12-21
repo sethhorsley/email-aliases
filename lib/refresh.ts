@@ -60,5 +60,8 @@ export async function refresh({ providerId, full = false }: Omit<RefreshRequest,
 /** Asks the background to refresh; refreshes here if it can't be reached (e.g. not reloaded). */
 export function requestRefresh(request: Omit<RefreshRequest, 'type'> = {}): Promise<string[]> {
   const message: RefreshRequest = { type: 'aliases:refresh', ...request };
-  return browser.runtime.sendMessage(message).catch(() => refresh(request));
+  return browser.runtime.sendMessage(message).then(
+    (errors) => errors ?? [], // no answer if the background was stopped midway
+    () => refresh(request),
+  );
 }
