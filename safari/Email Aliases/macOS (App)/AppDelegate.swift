@@ -1,6 +1,6 @@
 //
 //  AppDelegate.swift
-//  Email Aliases
+//  macOS (App)
 //
 //  Created by send-16 on 12/21/26.
 //

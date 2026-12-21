@@ -1,6 +1,6 @@
 //
 //  SafariWebExtensionHandler.swift
-//  Email Aliases Extension
+//  Shared (Extension)
 //
 //  Created by send-16 on 12/21/26.
 //

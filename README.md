@@ -26,7 +26,7 @@ Then load the folder:
 
 - **Chrome:** `chrome://extensions` → turn on Developer mode → Load unpacked.
 - **Firefox (142 or later):** `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → pick `manifest.json`.
-- **Safari (macOS 14 or later, needs Xcode):** open `safari/Email Aliases/Email Aliases.xcodeproj`, choose your team under Signing & Capabilities for both targets, and press Run. Then turn the extension on in Safari → Settings → Extensions.
+- **Safari (macOS 14 or iOS 17 and later, needs Xcode):** open `safari/Email Aliases/Email Aliases.xcodeproj`, choose your team under Signing & Capabilities, pick the macOS or iOS scheme and press Run. Then turn the extension on: Safari → Settings → Extensions on a Mac, or Settings → Apps → Safari → Extensions on iPhone and iPad.
 
 ## Develop
 
@@ -40,4 +40,4 @@ Built with [WXT](https://wxt.dev), React and Tailwind CSS. Each provider's API c
 
 ## Release
 
-`pnpm zip` and `pnpm zip:firefox` write the store uploads to `.output/`. The Firefox command also makes the source code zip that Mozilla asks for. For Safari, run `pnpm build:safari`, set the same version in Xcode, then Product → Archive. The store listing text is in `store/listing.md`.
+`pnpm zip` and `pnpm zip:firefox` write the store uploads to `.output/`. The Firefox command also makes the source code zip that Mozilla asks for. For Safari, run `pnpm build:safari`, set the same version in Xcode, then Product → Archive for each scheme. The store listing text is in `store/listing.md`.

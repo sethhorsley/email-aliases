@@ -7,77 +7,130 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2678F5CC30D9514700127F44 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2678F5CB30D9514700127F44 /* AppDelegate.swift */; };
-		2678F5D030D9514700127F44 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5CE30D9514700127F44 /* Main.html */; };
-		2678F5D230D9514700127F44 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5D130D9514700127F44 /* Icon.png */; };
-		2678F5D430D9514700127F44 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5D330D9514700127F44 /* Style.css */; };
-		2678F5D630D9514700127F44 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5D530D9514700127F44 /* Script.js */; };
-		2678F5D830D9514700127F44 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2678F5D730D9514700127F44 /* ViewController.swift */; };
-		2678F5DB30D9514700127F44 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5D930D9514700127F44 /* Main.storyboard */; };
-		2678F5DD30D9514800127F44 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5DC30D9514800127F44 /* Assets.xcassets */; };
-		2678F5E430D9514900127F44 /* Email Aliases Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2678F5E330D9514900127F44 /* Email Aliases Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		2678F5E930D9514900127F44 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2678F5E830D9514900127F44 /* SafariWebExtensionHandler.swift */; };
-		2678F5FC30D9514900127F44 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5F530D9514900127F44 /* background.js */; };
-		2678F5FD30D9514900127F44 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5F630D9514900127F44 /* popup.html */; };
-		2678F5FE30D9514900127F44 /* providers in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5F730D9514900127F44 /* providers */; };
-		2678F5FF30D9514900127F44 /* chunks in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5F830D9514900127F44 /* chunks */; };
-		2678F60030D9514900127F44 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5F930D9514900127F44 /* manifest.json */; };
-		2678F60130D9514900127F44 /* icon in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5FA30D9514900127F44 /* icon */; };
-		2678F60230D9514900127F44 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 2678F5FB30D9514900127F44 /* assets */; };
+		26BBD4A830D95430008A38F1 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD4A730D95430008A38F1 /* AppDelegate.swift */; };
+		26BBD4AA30D95430008A38F1 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD4A930D95430008A38F1 /* SceneDelegate.swift */; };
+		26BBD4AD30D95430008A38F1 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4AB30D95430008A38F1 /* LaunchScreen.storyboard */; };
+		26BBD4B030D95430008A38F1 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4AE30D95430008A38F1 /* Main.storyboard */; };
+		26BBD4B930D95430008A38F1 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD4B830D95430008A38F1 /* AppDelegate.swift */; };
+		26BBD4BC30D95430008A38F1 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4BA30D95430008A38F1 /* Main.storyboard */; };
+		26BBD4C330D95430008A38F1 /* Email Aliases Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 26BBD4C230D95430008A38F1 /* Email Aliases Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		26BBD4CD30D95431008A38F1 /* Email Aliases Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 26BBD4CC30D95431008A38F1 /* Email Aliases Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		26BBD4D230D95431008A38F1 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49730D9542F008A38F1 /* Main.html */; };
+		26BBD4D330D95431008A38F1 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49730D9542F008A38F1 /* Main.html */; };
+		26BBD4D430D95431008A38F1 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49930D9542F008A38F1 /* Icon.png */; };
+		26BBD4D530D95431008A38F1 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49930D9542F008A38F1 /* Icon.png */; };
+		26BBD4D630D95431008A38F1 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49A30D9542F008A38F1 /* Style.css */; };
+		26BBD4D730D95431008A38F1 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49A30D9542F008A38F1 /* Style.css */; };
+		26BBD4D830D95431008A38F1 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49B30D9542F008A38F1 /* Script.js */; };
+		26BBD4D930D95431008A38F1 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49B30D9542F008A38F1 /* Script.js */; };
+		26BBD4DA30D95431008A38F1 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD49C30D9542F008A38F1 /* ViewController.swift */; };
+		26BBD4DB30D95431008A38F1 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD49C30D9542F008A38F1 /* ViewController.swift */; };
+		26BBD4DC30D95431008A38F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49D30D95430008A38F1 /* Assets.xcassets */; };
+		26BBD4DD30D95431008A38F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD49D30D95430008A38F1 /* Assets.xcassets */; };
+		26BBD4DE30D95431008A38F1 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD49F30D95430008A38F1 /* SafariWebExtensionHandler.swift */; };
+		26BBD4DF30D95431008A38F1 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BBD49F30D95430008A38F1 /* SafariWebExtensionHandler.swift */; };
+		26BBD4F830D95431008A38F1 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F130D95431008A38F1 /* background.js */; };
+		26BBD4F930D95431008A38F1 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F230D95431008A38F1 /* popup.html */; };
+		26BBD4FA30D95431008A38F1 /* providers in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F330D95431008A38F1 /* providers */; };
+		26BBD4FB30D95431008A38F1 /* chunks in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F430D95431008A38F1 /* chunks */; };
+		26BBD4FC30D95431008A38F1 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F530D95431008A38F1 /* manifest.json */; };
+		26BBD4FD30D95431008A38F1 /* icon in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F630D95431008A38F1 /* icon */; };
+		26BBD4FE30D95431008A38F1 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F730D95431008A38F1 /* assets */; };
+		26BBD4FF30D95431008A38F1 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F130D95431008A38F1 /* background.js */; };
+		26BBD50030D95431008A38F1 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F230D95431008A38F1 /* popup.html */; };
+		26BBD50130D95431008A38F1 /* providers in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F330D95431008A38F1 /* providers */; };
+		26BBD50230D95431008A38F1 /* chunks in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F430D95431008A38F1 /* chunks */; };
+		26BBD50330D95431008A38F1 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F530D95431008A38F1 /* manifest.json */; };
+		26BBD50430D95431008A38F1 /* icon in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F630D95431008A38F1 /* icon */; };
+		26BBD50530D95431008A38F1 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 26BBD4F730D95431008A38F1 /* assets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		2678F5E530D9514900127F44 /* PBXContainerItemProxy */ = {
+		26BBD4C430D95430008A38F1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 2678F5C030D9514700127F44 /* Project object */;
+			containerPortal = 26BBD49130D9542F008A38F1 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 2678F5E230D9514900127F44;
-			remoteInfo = "Email Aliases Extension";
+			remoteGlobalIDString = 26BBD4C130D95430008A38F1;
+			remoteInfo = "Email Aliases Extension (iOS)";
+		};
+		26BBD4CE30D95431008A38F1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26BBD49130D9542F008A38F1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 26BBD4CB30D95431008A38F1;
+			remoteInfo = "Email Aliases Extension (macOS)";
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		2678F5F030D9514900127F44 /* Embed Foundation Extensions */ = {
+		26BBD4E530D95431008A38F1 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			dstPath = "";
 			dstSubfolder = PlugIns;
 			files = (
-				2678F5E430D9514900127F44 /* Email Aliases Extension.appex in Embed Foundation Extensions */,
+				26BBD4C330D95430008A38F1 /* Email Aliases Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+		26BBD4EC30D95431008A38F1 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				26BBD4CD30D95431008A38F1 /* Email Aliases Extension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		2678F5C830D9514700127F44 /* Email Aliases.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Email Aliases.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		2678F5CB30D9514700127F44 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		2678F5CF30D9514700127F44 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
-		2678F5D130D9514700127F44 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
-		2678F5D330D9514700127F44 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
-		2678F5D530D9514700127F44 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
-		2678F5D730D9514700127F44 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		2678F5DA30D9514700127F44 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
-		2678F5DC30D9514800127F44 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		2678F5DE30D9514800127F44 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		2678F5E330D9514900127F44 /* Email Aliases Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Email Aliases Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
-		2678F5E830D9514900127F44 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
-		2678F5EA30D9514900127F44 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		2678F5F530D9514900127F44 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = "../../../.output/safari-mv2/background.js"; sourceTree = "<group>"; };
-		2678F5F630D9514900127F44 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = "../../../.output/safari-mv2/popup.html"; sourceTree = "<group>"; };
-		2678F5F730D9514900127F44 /* providers */ = {isa = PBXFileReference; lastKnownFileType = folder; name = providers; path = "../../../.output/safari-mv2/providers"; sourceTree = "<group>"; };
-		2678F5F830D9514900127F44 /* chunks */ = {isa = PBXFileReference; lastKnownFileType = folder; name = chunks; path = "../../../.output/safari-mv2/chunks"; sourceTree = "<group>"; };
-		2678F5F930D9514900127F44 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = "../../../.output/safari-mv2/manifest.json"; sourceTree = "<group>"; };
-		2678F5FA30D9514900127F44 /* icon */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icon; path = "../../../.output/safari-mv2/icon"; sourceTree = "<group>"; };
-		2678F5FB30D9514900127F44 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = "../../../.output/safari-mv2/assets"; sourceTree = "<group>"; };
+		26BBD49830D9542F008A38F1 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		26BBD49930D9542F008A38F1 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		26BBD49A30D9542F008A38F1 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		26BBD49B30D9542F008A38F1 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		26BBD49C30D9542F008A38F1 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		26BBD49D30D95430008A38F1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		26BBD49F30D95430008A38F1 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		26BBD4A430D95430008A38F1 /* Email Aliases.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Email Aliases.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		26BBD4A730D95430008A38F1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		26BBD4A930D95430008A38F1 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		26BBD4AC30D95430008A38F1 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		26BBD4AF30D95430008A38F1 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		26BBD4B130D95430008A38F1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		26BBD4B630D95430008A38F1 /* Email Aliases.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Email Aliases.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		26BBD4B830D95430008A38F1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		26BBD4BB30D95430008A38F1 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		26BBD4BD30D95430008A38F1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		26BBD4C230D95430008A38F1 /* Email Aliases Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Email Aliases Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		26BBD4C730D95430008A38F1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		26BBD4CC30D95431008A38F1 /* Email Aliases Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Email Aliases Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		26BBD4D130D95431008A38F1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		26BBD4F130D95431008A38F1 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = "../../../.output/safari-mv2/background.js"; sourceTree = "<group>"; };
+		26BBD4F230D95431008A38F1 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = "../../../.output/safari-mv2/popup.html"; sourceTree = "<group>"; };
+		26BBD4F330D95431008A38F1 /* providers */ = {isa = PBXFileReference; lastKnownFileType = folder; name = providers; path = "../../../.output/safari-mv2/providers"; sourceTree = "<group>"; };
+		26BBD4F430D95431008A38F1 /* chunks */ = {isa = PBXFileReference; lastKnownFileType = folder; name = chunks; path = "../../../.output/safari-mv2/chunks"; sourceTree = "<group>"; };
+		26BBD4F530D95431008A38F1 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = "../../../.output/safari-mv2/manifest.json"; sourceTree = "<group>"; };
+		26BBD4F630D95431008A38F1 /* icon */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icon; path = "../../../.output/safari-mv2/icon"; sourceTree = "<group>"; };
+		26BBD4F730D95431008A38F1 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = "../../../.output/safari-mv2/assets"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		2678F5C530D9514700127F44 /* Frameworks */ = {
+		26BBD4A130D95430008A38F1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
 		};
-		2678F5E030D9514900127F44 /* Frameworks */ = {
+		26BBD4B330D95430008A38F1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		26BBD4BF30D95430008A38F1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		26BBD4C930D95431008A38F1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -85,211 +138,352 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		2678F5BF30D9514700127F44 = {
+		26BBD49030D9542F008A38F1 = {
 			isa = PBXGroup;
 			children = (
-				2678F5CA30D9514700127F44 /* Email Aliases */,
-				2678F5E730D9514900127F44 /* Email Aliases Extension */,
-				2678F5C930D9514700127F44 /* Products */,
+				26BBD49530D9542F008A38F1 /* Shared (App) */,
+				26BBD49E30D95430008A38F1 /* Shared (Extension) */,
+				26BBD4A630D95430008A38F1 /* iOS (App) */,
+				26BBD4B730D95430008A38F1 /* macOS (App) */,
+				26BBD4C630D95430008A38F1 /* iOS (Extension) */,
+				26BBD4D030D95431008A38F1 /* macOS (Extension) */,
+				26BBD4A530D95430008A38F1 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		2678F5C930D9514700127F44 /* Products */ = {
+		26BBD49530D9542F008A38F1 /* Shared (App) */ = {
 			isa = PBXGroup;
 			children = (
-				2678F5C830D9514700127F44 /* Email Aliases.app */,
-				2678F5E330D9514900127F44 /* Email Aliases Extension.appex */,
+				26BBD49C30D9542F008A38F1 /* ViewController.swift */,
+				26BBD49D30D95430008A38F1 /* Assets.xcassets */,
+				26BBD49630D9542F008A38F1 /* Resources */,
 			);
-			name = Products;
+			path = "Shared (App)";
 			sourceTree = "<group>";
 		};
-		2678F5CA30D9514700127F44 /* Email Aliases */ = {
+		26BBD49630D9542F008A38F1 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				2678F5CB30D9514700127F44 /* AppDelegate.swift */,
-				2678F5D730D9514700127F44 /* ViewController.swift */,
-				2678F5D930D9514700127F44 /* Main.storyboard */,
-				2678F5DC30D9514800127F44 /* Assets.xcassets */,
-				2678F5DE30D9514800127F44 /* Info.plist */,
-				2678F5CD30D9514700127F44 /* Resources */,
-			);
-			path = "Email Aliases";
-			sourceTree = "<group>";
-		};
-		2678F5CD30D9514700127F44 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				2678F5CE30D9514700127F44 /* Main.html */,
-				2678F5D130D9514700127F44 /* Icon.png */,
-				2678F5D330D9514700127F44 /* Style.css */,
-				2678F5D530D9514700127F44 /* Script.js */,
+				26BBD49730D9542F008A38F1 /* Main.html */,
+				26BBD49930D9542F008A38F1 /* Icon.png */,
+				26BBD49A30D9542F008A38F1 /* Style.css */,
+				26BBD49B30D9542F008A38F1 /* Script.js */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		2678F5E730D9514900127F44 /* Email Aliases Extension */ = {
+		26BBD49E30D95430008A38F1 /* Shared (Extension) */ = {
 			isa = PBXGroup;
 			children = (
-				2678F5F430D9514900127F44 /* Resources */,
-				2678F5E830D9514900127F44 /* SafariWebExtensionHandler.swift */,
-				2678F5EA30D9514900127F44 /* Info.plist */,
+				26BBD4F030D95431008A38F1 /* Resources */,
+				26BBD49F30D95430008A38F1 /* SafariWebExtensionHandler.swift */,
 			);
-			path = "Email Aliases Extension";
+			path = "Shared (Extension)";
 			sourceTree = "<group>";
 		};
-		2678F5F430D9514900127F44 /* Resources */ = {
+		26BBD4A530D95430008A38F1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				2678F5F530D9514900127F44 /* background.js */,
-				2678F5F630D9514900127F44 /* popup.html */,
-				2678F5F730D9514900127F44 /* providers */,
-				2678F5F830D9514900127F44 /* chunks */,
-				2678F5F930D9514900127F44 /* manifest.json */,
-				2678F5FA30D9514900127F44 /* icon */,
-				2678F5FB30D9514900127F44 /* assets */,
+				26BBD4A430D95430008A38F1 /* Email Aliases.app */,
+				26BBD4B630D95430008A38F1 /* Email Aliases.app */,
+				26BBD4C230D95430008A38F1 /* Email Aliases Extension.appex */,
+				26BBD4CC30D95431008A38F1 /* Email Aliases Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		26BBD4A630D95430008A38F1 /* iOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				26BBD4A730D95430008A38F1 /* AppDelegate.swift */,
+				26BBD4A930D95430008A38F1 /* SceneDelegate.swift */,
+				26BBD4AB30D95430008A38F1 /* LaunchScreen.storyboard */,
+				26BBD4AE30D95430008A38F1 /* Main.storyboard */,
+				26BBD4B130D95430008A38F1 /* Info.plist */,
+			);
+			path = "iOS (App)";
+			sourceTree = "<group>";
+		};
+		26BBD4B730D95430008A38F1 /* macOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				26BBD4B830D95430008A38F1 /* AppDelegate.swift */,
+				26BBD4BA30D95430008A38F1 /* Main.storyboard */,
+				26BBD4BD30D95430008A38F1 /* Info.plist */,
+			);
+			path = "macOS (App)";
+			sourceTree = "<group>";
+		};
+		26BBD4C630D95430008A38F1 /* iOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				26BBD4C730D95430008A38F1 /* Info.plist */,
+			);
+			path = "iOS (Extension)";
+			sourceTree = "<group>";
+		};
+		26BBD4D030D95431008A38F1 /* macOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				26BBD4D130D95431008A38F1 /* Info.plist */,
+			);
+			path = "macOS (Extension)";
+			sourceTree = "<group>";
+		};
+		26BBD4F030D95431008A38F1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				26BBD4F130D95431008A38F1 /* background.js */,
+				26BBD4F230D95431008A38F1 /* popup.html */,
+				26BBD4F330D95431008A38F1 /* providers */,
+				26BBD4F430D95431008A38F1 /* chunks */,
+				26BBD4F530D95431008A38F1 /* manifest.json */,
+				26BBD4F630D95431008A38F1 /* icon */,
+				26BBD4F730D95431008A38F1 /* assets */,
 			);
 			name = Resources;
-			path = "Email Aliases Extension";
+			path = "Shared (Extension)";
 			sourceTree = SOURCE_ROOT;
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		2678F5C730D9514700127F44 /* Email Aliases */ = {
+		26BBD4A330D95430008A38F1 /* Email Aliases (iOS) */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 2678F5F130D9514900127F44 /* Build configuration list for PBXNativeTarget "Email Aliases" */;
+			buildConfigurationList = 26BBD4E630D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases (iOS)" */;
 			buildPhases = (
-				2678F5C430D9514700127F44 /* Sources */,
-				2678F5C530D9514700127F44 /* Frameworks */,
-				2678F5C630D9514700127F44 /* Resources */,
-				2678F5F030D9514900127F44 /* Embed Foundation Extensions */,
+				26BBD4A030D95430008A38F1 /* Sources */,
+				26BBD4A130D95430008A38F1 /* Frameworks */,
+				26BBD4A230D95430008A38F1 /* Resources */,
+				26BBD4E530D95431008A38F1 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				2678F5E630D9514900127F44 /* PBXTargetDependency */,
+				26BBD4C530D95430008A38F1 /* PBXTargetDependency */,
 			);
-			name = "Email Aliases";
-			productName = "Email Aliases";
-			productReference = 2678F5C830D9514700127F44 /* Email Aliases.app */;
+			name = "Email Aliases (iOS)";
+			productName = "Email Aliases (iOS)";
+			productReference = 26BBD4A430D95430008A38F1 /* Email Aliases.app */;
 			productType = "com.apple.product-type.application";
 		};
-		2678F5E230D9514900127F44 /* Email Aliases Extension */ = {
+		26BBD4B530D95430008A38F1 /* Email Aliases (macOS) */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 2678F5ED30D9514900127F44 /* Build configuration list for PBXNativeTarget "Email Aliases Extension" */;
+			buildConfigurationList = 26BBD4ED30D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases (macOS)" */;
 			buildPhases = (
-				2678F5DF30D9514900127F44 /* Sources */,
-				2678F5E030D9514900127F44 /* Frameworks */,
-				2678F5E130D9514900127F44 /* Resources */,
+				26BBD4B230D95430008A38F1 /* Sources */,
+				26BBD4B330D95430008A38F1 /* Frameworks */,
+				26BBD4B430D95430008A38F1 /* Resources */,
+				26BBD4EC30D95431008A38F1 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
-			name = "Email Aliases Extension";
-			productName = "Email Aliases Extension";
-			productReference = 2678F5E330D9514900127F44 /* Email Aliases Extension.appex */;
+			dependencies = (
+				26BBD4CF30D95431008A38F1 /* PBXTargetDependency */,
+			);
+			name = "Email Aliases (macOS)";
+			productName = "Email Aliases (macOS)";
+			productReference = 26BBD4B630D95430008A38F1 /* Email Aliases.app */;
+			productType = "com.apple.product-type.application";
+		};
+		26BBD4C130D95430008A38F1 /* Email Aliases Extension (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 26BBD4E230D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases Extension (iOS)" */;
+			buildPhases = (
+				26BBD4BE30D95430008A38F1 /* Sources */,
+				26BBD4BF30D95430008A38F1 /* Frameworks */,
+				26BBD4C030D95430008A38F1 /* Resources */,
+			);
+			buildRules = (
+			);
+			name = "Email Aliases Extension (iOS)";
+			productName = "Email Aliases Extension (iOS)";
+			productReference = 26BBD4C230D95430008A38F1 /* Email Aliases Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		26BBD4CB30D95431008A38F1 /* Email Aliases Extension (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 26BBD4E930D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases Extension (macOS)" */;
+			buildPhases = (
+				26BBD4C830D95431008A38F1 /* Sources */,
+				26BBD4C930D95431008A38F1 /* Frameworks */,
+				26BBD4CA30D95431008A38F1 /* Resources */,
+			);
+			buildRules = (
+			);
+			name = "Email Aliases Extension (macOS)";
+			productName = "Email Aliases Extension (macOS)";
+			productReference = 26BBD4CC30D95431008A38F1 /* Email Aliases Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		2678F5C030D9514700127F44 /* Project object */ = {
+		26BBD49130D9542F008A38F1 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2710;
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
-					2678F5C730D9514700127F44 = {
+					26BBD4A330D95430008A38F1 = {
 						CreatedOnToolsVersion = 27.1;
 					};
-					2678F5E230D9514900127F44 = {
+					26BBD4B530D95430008A38F1 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					26BBD4C130D95430008A38F1 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					26BBD4CB30D95431008A38F1 = {
 						CreatedOnToolsVersion = 27.1;
 					};
 				};
 			};
-			buildConfigurationList = 2678F5C330D9514700127F44 /* Build configuration list for PBXProject "Email Aliases" */;
+			buildConfigurationList = 26BBD49430D9542F008A38F1 /* Build configuration list for PBXProject "Email Aliases" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = 2678F5BF30D9514700127F44;
+			mainGroup = 26BBD49030D9542F008A38F1;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 2678F5C930D9514700127F44 /* Products */;
+			productRefGroup = 26BBD4A530D95430008A38F1 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				2678F5C730D9514700127F44 /* Email Aliases */,
-				2678F5E230D9514900127F44 /* Email Aliases Extension */,
+				26BBD4A330D95430008A38F1 /* Email Aliases (iOS) */,
+				26BBD4B530D95430008A38F1 /* Email Aliases (macOS) */,
+				26BBD4C130D95430008A38F1 /* Email Aliases Extension (iOS) */,
+				26BBD4CB30D95431008A38F1 /* Email Aliases Extension (macOS) */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		2678F5C630D9514700127F44 /* Resources */ = {
+		26BBD4A230D95430008A38F1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				2678F5D230D9514700127F44 /* Icon.png in Resources */,
-				2678F5DB30D9514700127F44 /* Main.storyboard in Resources */,
-				2678F5D630D9514700127F44 /* Script.js in Resources */,
-				2678F5D030D9514700127F44 /* Main.html in Resources */,
-				2678F5DD30D9514800127F44 /* Assets.xcassets in Resources */,
-				2678F5D430D9514700127F44 /* Style.css in Resources */,
+				26BBD4D430D95431008A38F1 /* Icon.png in Resources */,
+				26BBD4AD30D95430008A38F1 /* LaunchScreen.storyboard in Resources */,
+				26BBD4D230D95431008A38F1 /* Main.html in Resources */,
+				26BBD4D830D95431008A38F1 /* Script.js in Resources */,
+				26BBD4DC30D95431008A38F1 /* Assets.xcassets in Resources */,
+				26BBD4B030D95430008A38F1 /* Main.storyboard in Resources */,
+				26BBD4D630D95431008A38F1 /* Style.css in Resources */,
 			);
 		};
-		2678F5E130D9514900127F44 /* Resources */ = {
+		26BBD4B430D95430008A38F1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				2678F5FC30D9514900127F44 /* background.js in Resources */,
-				2678F60130D9514900127F44 /* icon in Resources */,
-				2678F60230D9514900127F44 /* assets in Resources */,
-				2678F5FD30D9514900127F44 /* popup.html in Resources */,
-				2678F60030D9514900127F44 /* manifest.json in Resources */,
-				2678F5FF30D9514900127F44 /* chunks in Resources */,
-				2678F5FE30D9514900127F44 /* providers in Resources */,
+				26BBD4D530D95431008A38F1 /* Icon.png in Resources */,
+				26BBD4D730D95431008A38F1 /* Style.css in Resources */,
+				26BBD4BC30D95430008A38F1 /* Main.storyboard in Resources */,
+				26BBD4D930D95431008A38F1 /* Script.js in Resources */,
+				26BBD4DD30D95431008A38F1 /* Assets.xcassets in Resources */,
+				26BBD4D330D95431008A38F1 /* Main.html in Resources */,
+			);
+		};
+		26BBD4C030D95430008A38F1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				26BBD4FF30D95431008A38F1 /* background.js in Resources */,
+				26BBD50430D95431008A38F1 /* icon in Resources */,
+				26BBD50530D95431008A38F1 /* assets in Resources */,
+				26BBD50030D95431008A38F1 /* popup.html in Resources */,
+				26BBD50330D95431008A38F1 /* manifest.json in Resources */,
+				26BBD50230D95431008A38F1 /* chunks in Resources */,
+				26BBD50130D95431008A38F1 /* providers in Resources */,
+			);
+		};
+		26BBD4CA30D95431008A38F1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				26BBD4F830D95431008A38F1 /* background.js in Resources */,
+				26BBD4FD30D95431008A38F1 /* icon in Resources */,
+				26BBD4FE30D95431008A38F1 /* assets in Resources */,
+				26BBD4F930D95431008A38F1 /* popup.html in Resources */,
+				26BBD4FC30D95431008A38F1 /* manifest.json in Resources */,
+				26BBD4FB30D95431008A38F1 /* chunks in Resources */,
+				26BBD4FA30D95431008A38F1 /* providers in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		2678F5C430D9514700127F44 /* Sources */ = {
+		26BBD4A030D95430008A38F1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
-				2678F5D830D9514700127F44 /* ViewController.swift in Sources */,
-				2678F5CC30D9514700127F44 /* AppDelegate.swift in Sources */,
+				26BBD4DA30D95431008A38F1 /* ViewController.swift in Sources */,
+				26BBD4A830D95430008A38F1 /* AppDelegate.swift in Sources */,
+				26BBD4AA30D95430008A38F1 /* SceneDelegate.swift in Sources */,
 			);
 		};
-		2678F5DF30D9514900127F44 /* Sources */ = {
+		26BBD4B230D95430008A38F1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
-				2678F5E930D9514900127F44 /* SafariWebExtensionHandler.swift in Sources */,
+				26BBD4DB30D95431008A38F1 /* ViewController.swift in Sources */,
+				26BBD4B930D95430008A38F1 /* AppDelegate.swift in Sources */,
+			);
+		};
+		26BBD4BE30D95430008A38F1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				26BBD4DE30D95431008A38F1 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+		};
+		26BBD4C830D95431008A38F1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				26BBD4DF30D95431008A38F1 /* SafariWebExtensionHandler.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		2678F5E630D9514900127F44 /* PBXTargetDependency */ = {
+		26BBD4C530D95430008A38F1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 2678F5E230D9514900127F44 /* Email Aliases Extension */;
-			targetProxy = 2678F5E530D9514900127F44 /* PBXContainerItemProxy */;
+			target = 26BBD4C130D95430008A38F1 /* Email Aliases Extension (iOS) */;
+			targetProxy = 26BBD4C430D95430008A38F1 /* PBXContainerItemProxy */;
+		};
+		26BBD4CF30D95431008A38F1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 26BBD4CB30D95431008A38F1 /* Email Aliases Extension (macOS) */;
+			targetProxy = 26BBD4CE30D95431008A38F1 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		2678F5CE30D9514700127F44 /* Main.html */ = {
+		26BBD49730D9542F008A38F1 /* Main.html */ = {
 			isa = PBXVariantGroup;
 			children = (
-				2678F5CF30D9514700127F44 /* Base */,
+				26BBD49830D9542F008A38F1 /* Base */,
 			);
 			name = Main.html;
 			sourceTree = "<group>";
 		};
-		2678F5D930D9514700127F44 /* Main.storyboard */ = {
+		26BBD4AB30D95430008A38F1 /* LaunchScreen.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
-				2678F5DA30D9514700127F44 /* Base */,
+				26BBD4AC30D95430008A38F1 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		26BBD4AE30D95430008A38F1 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				26BBD4AF30D95430008A38F1 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		26BBD4BA30D95430008A38F1 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				26BBD4BB30D95430008A38F1 /* Base */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";
@@ -297,7 +491,7 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		2678F5EB30D9514900127F44 /* Debug configuration for PBXProject "Email Aliases" */ = {
+		26BBD4E030D95431008A38F1 /* Debug configuration for PBXProject "Email Aliases" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -350,17 +544,15 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		2678F5EC30D9514900127F44 /* Release configuration for PBXProject "Email Aliases" */ = {
+		26BBD4E130D95431008A38F1 /* Release configuration for PBXProject "Email Aliases" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -407,109 +599,103 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
 		};
-		2678F5EE30D9514900127F44 /* Debug configuration for PBXNativeTarget "Email Aliases Extension" */ = {
+		26BBD4E330D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases Extension (iOS)" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9Q5FSL46W6;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Email Aliases Extension/Info.plist";
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases Extension";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases.Extension";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Email Aliases Extension";
+				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
-		2678F5EF30D9514900127F44 /* Release configuration for PBXNativeTarget "Email Aliases Extension" */ = {
+		26BBD4E430D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases Extension (iOS)" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9Q5FSL46W6;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Email Aliases Extension/Info.plist";
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases Extension";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases.Extension";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Email Aliases Extension";
+				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		2678F5F230D9514900127F44 /* Debug configuration for PBXNativeTarget "Email Aliases" */ = {
+		26BBD4E730D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases (iOS)" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9Q5FSL46W6;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Email Aliases/Info.plist";
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
-				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
-				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
-					"@executable_path/../Frameworks",
+					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
@@ -519,8 +705,169 @@
 					WebKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Email Aliases";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		26BBD4E830D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases (iOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9Q5FSL46W6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases";
+				PRODUCT_NAME = "Email Aliases";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		26BBD4EA30D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases Extension (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9Q5FSL46W6;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.1;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases.Extension";
+				PRODUCT_NAME = "Email Aliases Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		26BBD4EB30D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases Extension (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9Q5FSL46W6;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.1;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases.Extension";
+				PRODUCT_NAME = "Email Aliases Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		26BBD4EE30D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9Q5FSL46W6;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.1;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases";
+				PRODUCT_NAME = "Email Aliases";
 				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -530,13 +877,12 @@
 			};
 			name = Debug;
 		};
-		2678F5F330D9514900127F44 /* Release configuration for PBXNativeTarget "Email Aliases" */ = {
+		26BBD4EF30D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases (macOS)" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9Q5FSL46W6;
 				ENABLE_APP_SANDBOX = YES;
@@ -544,18 +890,17 @@
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Email Aliases/Info.plist";
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Email Aliases";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
-				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -564,8 +909,9 @@
 					WebKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mrseth.email-aliases";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Email Aliases";
 				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -578,32 +924,48 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		2678F5C330D9514700127F44 /* Build configuration list for PBXProject "Email Aliases" */ = {
+		26BBD49430D9542F008A38F1 /* Build configuration list for PBXProject "Email Aliases" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2678F5EB30D9514900127F44 /* Debug configuration for PBXProject "Email Aliases" */,
-				2678F5EC30D9514900127F44 /* Release configuration for PBXProject "Email Aliases" */,
+				26BBD4E030D95431008A38F1 /* Debug configuration for PBXProject "Email Aliases" */,
+				26BBD4E130D95431008A38F1 /* Release configuration for PBXProject "Email Aliases" */,
 			);
 			defaultConfigurationName = Release;
 		};
-		2678F5ED30D9514900127F44 /* Build configuration list for PBXNativeTarget "Email Aliases Extension" */ = {
+		26BBD4E230D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases Extension (iOS)" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2678F5EE30D9514900127F44 /* Debug configuration for PBXNativeTarget "Email Aliases Extension" */,
-				2678F5EF30D9514900127F44 /* Release configuration for PBXNativeTarget "Email Aliases Extension" */,
+				26BBD4E330D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases Extension (iOS)" */,
+				26BBD4E430D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases Extension (iOS)" */,
 			);
 			defaultConfigurationName = Release;
 		};
-		2678F5F130D9514900127F44 /* Build configuration list for PBXNativeTarget "Email Aliases" */ = {
+		26BBD4E630D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases (iOS)" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2678F5F230D9514900127F44 /* Debug configuration for PBXNativeTarget "Email Aliases" */,
-				2678F5F330D9514900127F44 /* Release configuration for PBXNativeTarget "Email Aliases" */,
+				26BBD4E730D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases (iOS)" */,
+				26BBD4E830D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases (iOS)" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		26BBD4E930D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases Extension (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26BBD4EA30D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases Extension (macOS)" */,
+				26BBD4EB30D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases Extension (macOS)" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		26BBD4ED30D95431008A38F1 /* Build configuration list for PBXNativeTarget "Email Aliases (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26BBD4EE30D95431008A38F1 /* Debug configuration for PBXNativeTarget "Email Aliases (macOS)" */,
+				26BBD4EF30D95431008A38F1 /* Release configuration for PBXNativeTarget "Email Aliases (macOS)" */,
 			);
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 2678F5C030D9514700127F44 /* Project object */;
+	rootObject = 26BBD49130D9542F008A38F1 /* Project object */;
 	validationLevel = 1;
 }
