@@ -13,7 +13,7 @@ export function siteName(hostname: string): string {
 }
 
 // RFC 5321: the part before @ is at most 64 characters, the whole address at most 254.
-/** Longest prefix that keeps prefix + suffix (e.g. ".uzfdv@seth4242.com") a valid address. */
+/** Longest prefix that keeps prefix + suffix (e.g. ".uzfdv@example.com") a valid address. */
 export function maxPrefixLength(suffix: string): number {
   const at = suffix.lastIndexOf('@');
   const localTail = at === -1 ? 0 : at; // characters the provider adds before the @

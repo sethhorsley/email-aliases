@@ -72,7 +72,7 @@ export function createSimpleLoginClient(token: string, onResponse?: (status: num
       await request('/api/user_info');
     },
 
-    // Suffixes look like "@isethi.com" or ".uzfdv@seth4242.com"; the random word is new on every
+    // Suffixes look like "@example.org" or ".uzfdv@example.com"; the random word is new on every
     // call, so the value is the signed suffix itself (SimpleLogin accepts it for 10 minutes).
     async domains(): Promise<AliasDomain[]> {
       const { suffixes } = await request('/api/v5/alias/options');

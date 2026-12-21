@@ -13,8 +13,8 @@ test('siteName drops subdomains and the TLD', () => {
 });
 
 test('maxPrefixLength keeps the local part within 64 and the address within 254', () => {
-  expect(maxPrefixLength('@isethi.com')).toBe(64);
-  expect(maxPrefixLength('.uzfdv@seth4242.com')).toBe(58);
+  expect(maxPrefixLength('@example.org')).toBe(64);
+  expect(maxPrefixLength('.uzfdv@example.com')).toBe(58);
   expect(maxPrefixLength(`@${'a'.repeat(240)}.com`)).toBe(254 - 245);
 });
 

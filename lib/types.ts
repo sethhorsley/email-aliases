@@ -24,7 +24,7 @@ export type CreateAliasInput = {
 export type AliasDomain = {
   /** Handed back to create() as CreateAliasInput.domain. */
   value: string;
-  /** Everything after the prefix, e.g. ".uzfdv@seth4242.com" or "@isethi.com". */
+  /** Everything after the prefix, e.g. ".uzfdv@example.com" or "@example.org". */
   suffix: string;
   /** Sub-heading in the dropdown, e.g. "Your domains". */
   group?: string;

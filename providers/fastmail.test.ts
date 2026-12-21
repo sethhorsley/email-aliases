@@ -103,7 +103,7 @@ test('surfaces notUpdated errors', async () => {
 
 test('webUrl points at the masked email settings page for this account', async () => {
   mockFetch(['MaskedEmail/get', { list: [] }, '0']);
-  expect(await createFastmailClient('t').webUrl({ ...m, id: 'masked-154918908' })).toBe(
-    'https://app.fastmail.com/settings/masked/masked-154918908?u=123', // account id u123
+  expect(await createFastmailClient('t').webUrl({ ...m, id: 'masked-123456789' })).toBe(
+    'https://app.fastmail.com/settings/masked/masked-123456789?u=123', // account id u123
   );
 });

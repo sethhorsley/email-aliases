@@ -81,12 +81,12 @@ test('stats maps the dashboard numbers', async () => {
 test('domains keep the full suffix for display and the signed one for create', async () => {
   mockFetch(() => ({
     suffixes: [
-      { suffix: '.uzfdv@seth4242.com', signed_suffix: '.uzfdv@seth4242.com.SIG', is_custom: true },
+      { suffix: '.uzfdv@example.com', signed_suffix: '.uzfdv@example.com.SIG', is_custom: true },
       { suffix: '.ab12@simplelogin.com', signed_suffix: 'x.SIG', is_custom: false },
     ],
   }));
   expect(await createSimpleLoginClient('key').domains()).toEqual([
-    { value: '.uzfdv@seth4242.com.SIG', suffix: '.uzfdv@seth4242.com', group: 'Your domains' },
+    { value: '.uzfdv@example.com.SIG', suffix: '.uzfdv@example.com', group: 'Your domains' },
     { value: 'x.SIG', suffix: '.ab12@simplelogin.com', group: 'SimpleLogin domains' },
   ]);
 });
@@ -164,7 +164,7 @@ test('setDescription PATCHes the note', async () => {
 });
 
 test('webUrl searches the dashboard for the address', async () => {
-  expect(await createSimpleLoginClient('key').webUrl({ ...alias(5), email: 'healthcare.q2ck6@seth4242.com' })).toBe(
-    'https://app.simplelogin.io/dashboard/?sort=&filter=&query=healthcare.q2ck6%40seth4242.com',
+  expect(await createSimpleLoginClient('key').webUrl({ ...alias(5), email: 'healthcare.q2ck6@example.com' })).toBe(
+    'https://app.simplelogin.io/dashboard/?sort=&filter=&query=healthcare.q2ck6%40example.com',
   );
 });
