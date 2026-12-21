@@ -74,6 +74,25 @@ button.platform-ios:active {
     opacity: 0.7;
 }
 
+button.privacy {
+    min-height: 0;
+    padding: 0;
+    font: -apple-system-footnote;
+    color: #4f46e5;
+    background: none;
+    border: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    button.privacy {
+        color: #a5b4fc;
+    }
+}
+
+.platform-ios button.privacy {
+    min-height: 44px; /* easy to tap */
+}
+
 .steps {
     margin: 0;
     font: -apple-system-footnote;
