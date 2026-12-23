@@ -30,6 +30,10 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 
 #if os(iOS)
         self.webView.scrollView.isScrollEnabled = false
+        // Coming back from Settings: show whether the extension was turned on.
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.showExtensionState()
+        }
 #endif
 
         self.webView.configuration.userContentController.add(self, name: "controller")
@@ -40,6 +44,7 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
 #if os(iOS)
         webView.evaluateJavaScript("show('ios')")
+        showExtensionState()
 #elseif os(macOS)
         webView.evaluateJavaScript("show('mac')")
 
@@ -59,6 +64,17 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
         }
 #endif
     }
+
+#if os(iOS)
+    // Before iOS 26.2 the state can't be read, and the page keeps its "turn it on" text.
+    func showExtensionState() {
+        guard #available(iOS 26.2, *) else { return }
+        Task {
+            guard let state = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: extensionBundleIdentifier) else { return }
+            _ = try? await webView.evaluateJavaScript("show('ios', \(state.isEnabled))")
+        }
+    }
+#endif
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         if (message.body as! String == "open-privacy") {
