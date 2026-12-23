@@ -56,6 +56,10 @@ body.state-off :is(.state-on, .state-unknown) {
     display: none;
 }
 
+body.state-on .hidden-when-on {
+    display: none;
+}
+
 button {
     font-size: 1em;
 }

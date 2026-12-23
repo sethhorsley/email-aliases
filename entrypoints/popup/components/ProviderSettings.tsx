@@ -73,8 +73,10 @@ export function ProviderSettings({
     onSaved();
   }
 
+  // Asked in the page: Safari on iOS doesn't show confirm() in extension popups, it just returns false.
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+
   async function remove() {
-    if (!confirm(`Remove ${provider.name}? Its API key will be deleted.`)) return;
     await provider.aliases.removeValue();
     await provider.domains.removeValue();
     await provider.requests.removeValue();
@@ -114,7 +116,7 @@ export function ProviderSettings({
               setCheck(null);
             }}
             required
-            autoFocus
+            autoFocus={!savedToken}
           />
         </label>
         <small>
@@ -192,11 +194,22 @@ export function ProviderSettings({
           </p>
         </section>
       )}
-      {savedToken && (
-        <button className="danger" onClick={remove}>
-          Remove {provider.name}
-        </button>
-      )}
+      {savedToken &&
+        (confirmingRemove ? (
+          <section>
+            <p role="alert">Remove {provider.name}? Its API key and saved data will be deleted.</p>
+            <div className="row">
+              <button onClick={() => setConfirmingRemove(false)}>Cancel</button>
+              <button className="danger" onClick={remove}>
+                Remove
+              </button>
+            </div>
+          </section>
+        ) : (
+          <button className="danger" onClick={() => setConfirmingRemove(true)}>
+            Remove {provider.name}
+          </button>
+        ))}
     </main>
   );
 }

@@ -47,8 +47,10 @@ export type RefreshStatus =
   | { state: 'idle' }
   | { state: 'refreshing'; startedAt: number; progress?: string }
   | { state: 'error'; error: string; at: number };
+// Local, not session: Safari on iOS rejects storage.session writes with "Exceeded storage quota".
+// A "refreshing" left behind by a stopped background is reset by clearStaleStatuses.
 const refreshStatus = (id: string) =>
-  storage.defineItem<RefreshStatus>(`session:${id}_refresh_status`, { fallback: { state: 'idle' } });
+  storage.defineItem<RefreshStatus>(`local:${id}_refresh_status`, { fallback: { state: 'idle' } });
 
 // Every provider request in the last day, for the per-provider usage summary.
 export type RequestLog = { at: number; status: number }[];
